@@ -2077,4 +2077,120 @@ describe.skip('Zones Settings', () => {
     });
   });
   });
+
+<thinking>
+**Reading files and generating Jest tests**
+
+I need to:
+1. Read `cis/zones-settings/v1.ts` to understand getSecurityLevel and updateSecurityLevel methods
+2. Read last 40 lines of `test/integration/cis/alerts.v1.test.js` to understand the test style
+3. Output ONLY the raw Jest test() blocks for those two methods
+
+Let me start by reading the zones-settings file.
+</thinking>
+
+[using tool read_file: cis/zones-settings/v1.ts]
+---output---
+Read lines 1-2000 of 6653 from cis/zones-settings/v1.ts
+---output---
+<thinking>**Need to search for getSecurityLevel and updateSecurityLevel methods**
+
+The file was truncated at line 2000. I need to search for the getSecurityLevel and updateSecurityLevel methods in the file to understand their parameters and response shapes.
+</thinking>
+
+[using tool search_file_content: '\bgetSecurityLevel\b|\bupdateSecurityLevel\b' within cis/zones-settings/v1.ts]
+---output---
+Found 7 matches
+---output---
+<thinking>**Found methods, need to read them and test file**
+
+I found the methods at lines 4476 and 4529. Now I need to read those specific sections to understand the parameters and response shapes, then read the test file to understand the Jest style.
+</thinking>
+
+[using tool read_file: cis/zones-settings/v1.ts]
+---output---
+Read lines 4476-4575 of 6653 from cis/zones-settings/v1.ts
+---output---
+<thinking>**Need to check response types and read test file**
+
+I have the method signatures. Now I need to:
+1. Find the response type definitions (SecurityLevelResp)
+2. Read the last 40 lines of the test file to understand Jest style
+</thinking>
+
+ 
+ 
+<thinking>
+I need to read the last 40 lines of the alerts test file. I can't use negative offset. Let me first check the file size, then calculate the correct offset.
+</thinking>
+
+[using tool execute_command: wc -l /private/tmp/sdk-automation/node-sdk/test/integration/cis/alerts.v1.test.js [current working directory /private/tmp/sdk-automation/node-sdk] (5s)]
+---output---
+     395 /private/tmp/sdk-automation/node-sdk/test/integration/cis/alerts.v1.tes
+t.js
+---output---
+[using tool read_file: test/.../cis/alerts.v1.test.js]
+---output---
+Read lines 356-395 of 396 from test/integration/cis/alerts.v1.test.js
+---output---
+<thinking>**Generate Jest tests for getSecurityLevel and updateSecurityLevel**
+
+I have:
+1. Found the getSecurityLevel and updateSecurityLevel methods in v1.ts
+2. Seen the test style from alerts.v1.test.js (last 40 lines)
+
+The test pattern uses:
+- test('description', async done => { ... })
+- try/catch with done(err)
+- expect statements for response, status, result
+- Checking result.result if it exists
+
+Now I need to generate the raw test() blocks without describe wrapper, imports, or explanation.
+</thinking>
+
+[using tool attempt_completion: Successfully completed | Cost: 0.17]
+---output---
+
+test('should successfully get security level setting', async done => {
+  try {
+    const response = await zonesSettingsV1.getSecurityLevel();
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully update security level setting', async done => {
+  try {
+    const params = {
+      value: 'medium',
+    };
+    const response = await zonesSettingsV1.updateSecurityLevel(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+---output---
 });

@@ -2078,3 +2078,126 @@ describe.skip('Zones Settings', () => {
     });
   });
 });
+
+  describe('Update Zone DNSSEC', () => {
+    test('successfully update zone DNSSEC', async () => {
+      const params = {
+        status: 'disabled',
+      };
+      
+        const response = await zoneInstance.updateZoneDnssec(params);
+        expect(response).toBeDefined();
+        expect(response.status).toEqual(200);
+        const { result } = response || {};
+        if (result && result.success) {
+          expect(result.success).toBe(true);
+        }
+    });
+  });
+
+  describe('Zone CNAME Flattening', () => {
+    let value;
+    test('successfully fetch ZoneCnameFlattening', async () => {
+      
+        const response = await zoneInstance.getZoneCnameFlattening({});
+        expect(response).toBeDefined();
+        expect(response.status).toEqual(200);
+        const { result } = response || {};
+        if (result.result && Object.keys(result.result).length > 0) {
+          expect(result.result.id).toEqual('cname_flattening');
+          expect(['flatten_at_root', 'flatten_all']).toContain(result.result.value);
+          value = result.result.value;
+        }
+    });
+    test('successfully update zone cname flattening', async () => {
+      const params = {
+        value: 'flatten_all',
+      };
+      
+        const response = await zoneInstance.updateZoneCnameFlattening(params);
+        expect(response).toBeDefined();
+        expect(response.status).toEqual(200);
+        const { result } = response || {};
+        if (result.result && Object.keys(result.result).length > 0) {
+          expect(result.result.value).toBe(params.value);
+        }
+    });
+
+    test('successfully reset previous zone cname flattening setting', async () => {
+      const params = {
+        value: value,
+      };
+      
+        const response = await zoneInstance.updateZoneCnameFlattening(params);
+        expect(response).toBeDefined();
+        expect(response.status).toEqual(200);
+        const { result } = response || {};
+        if (result.result && Object.keys(result.result).length > 0) {
+          expect(result.result.value).toBe(value);
+        }
+    });
+
+    test('should fail to update zone cname flattening', async () => {
+      const params = {
+        value: 'test',
+      };
+      
+        await expect(zoneInstance.updateZoneCnameFlattening(params)).rejects.toMatchObject({
+        status: 400,
+      });
+    });
+  });
+
+  describe('Security Level', () => {
+    let value;
+    test('successfully fetch SecurityLevel', async () => {
+      
+        const response = await zoneInstance.getSecurityLevel({});
+        expect(response).toBeDefined();
+        expect(response.status).toEqual(200);
+        const { result } = response || {};
+        if (result.result && Object.keys(result.result).length > 0) {
+          expect(result.result.id).toEqual('security_level');
+          expect(['essentially_off', 'low', 'medium', 'high', 'under_attack']).toContain(result.result.value);
+          value = result.result.value;
+        }
+    });
+    test('successfully update security level', async () => {
+      const params = {
+        value: 'medium',
+      };
+      
+        const response = await zoneInstance.updateSecurityLevel(params);
+        expect(response).toBeDefined();
+        expect(response.status).toEqual(200);
+        const { result } = response || {};
+        if (result.result && Object.keys(result.result).length > 0) {
+          expect(result.result.value).toBe(params.value);
+        }
+    });
+
+    test('successfully reset previous security level setting', async () => {
+      const params = {
+        value: value,
+      };
+      
+        const response = await zoneInstance.updateSecurityLevel(params);
+        expect(response).toBeDefined();
+        expect(response.status).toEqual(200);
+        const { result } = response || {};
+        if (result.result && Object.keys(result.result).length > 0) {
+          expect(result.result.value).toBe(value);
+        }
+    });
+
+    test('should fail to update security level', async () => {
+      const params = {
+        value: 'test',
+      };
+      
+        await expect(zoneInstance.updateSecurityLevel(params)).rejects.toMatchObject({
+        status: 400,
+      });
+    });
+  });
+

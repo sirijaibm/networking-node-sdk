@@ -1614,6 +1614,7 @@ describe.skip('Zones Settings', () => {
         status: 400,
       });
     });
+  });
 
   describe('Opportunistic Onion', () => {
     let value;
@@ -2075,6 +2076,5 @@ describe.skip('Zones Settings', () => {
         status: 400,
       });
     });
-  });
   });
 });

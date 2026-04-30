@@ -1,5 +1,5 @@
 /**
- * (C) Copyright IBM Corp. 2021.
+ * (C) Copyright IBM Corp. 2026.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,13 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-'use strict';
 
 // need to import the whole package to mock getAuthenticatorFromEnvironment
-const core = require('ibm-cloud-sdk-core');
-const { NoAuthAuthenticator, unitTestUtils } = core;
+const sdkCorePackage = require('ibm-cloud-sdk-core');
 
-const CustomPagesV1 = require('../../../dist/cis/custompagesv1/v1');
+const { NoAuthAuthenticator } = sdkCorePackage;
+const CustomPagesV1 = require('../../dist/custom-pages/v1');
 
 const {
   getOptions,
@@ -29,39 +28,47 @@ const {
   checkForSuccessfulExecution,
 } = require('@ibm-cloud/sdk-test-utilities');
 
-const service = {
+const customPagesServiceOptions = {
   authenticator: new NoAuthAuthenticator(),
   url: 'https://api.cis.cloud.ibm.com',
   crn: 'testString',
   zoneIdentifier: 'testString',
 };
 
-const customPagesService = new CustomPagesV1(service);
+const customPagesService = new CustomPagesV1(customPagesServiceOptions);
 
-// dont actually create a request
-const createRequestMock = jest.spyOn(customPagesService, 'createRequest');
-createRequestMock.mockImplementation(() => Promise.resolve());
+let createRequestMock = null;
+function mock_createRequest() {
+  if (!createRequestMock) {
+    createRequestMock = jest.spyOn(customPagesService, 'createRequest');
+    createRequestMock.mockImplementation(() => Promise.resolve());
+  }
+}
 
 // dont actually construct an authenticator
-const getAuthenticatorMock = jest.spyOn(core, 'getAuthenticatorFromEnvironment');
+const getAuthenticatorMock = jest.spyOn(sdkCorePackage, 'getAuthenticatorFromEnvironment');
 getAuthenticatorMock.mockImplementation(() => new NoAuthAuthenticator());
-
-afterEach(() => {
-  createRequestMock.mockClear();
-  getAuthenticatorMock.mockClear();
-});
 
 // used for the service construction tests
 let requiredGlobals;
-beforeEach(() => {
-  // these are changed when passed into the factory/constructor, so re-init
-  requiredGlobals = {
-    crn: 'testString',
-    zoneIdentifier: 'testString',
-  };
-});
 
 describe('CustomPagesV1', () => {
+  beforeEach(() => {
+    mock_createRequest();
+    // these are changed when passed into the factory/constructor, so re-init
+    requiredGlobals = {
+      crn: 'testString',
+      zoneIdentifier: 'testString',
+    };
+  });
+
+  afterEach(() => {
+    if (createRequestMock) {
+      createRequestMock.mockClear();
+    }
+    getAuthenticatorMock.mockClear();
+  });
+
   describe('the newInstance method', () => {
     test('should use defaults when options not provided', () => {
       const testInstance = CustomPagesV1.newInstance(requiredGlobals);
@@ -91,6 +98,7 @@ describe('CustomPagesV1', () => {
       expect(testInstance).toBeInstanceOf(CustomPagesV1);
     });
   });
+
   describe('the constructor', () => {
     test('use user-given service url', () => {
       let options = {
@@ -117,23 +125,25 @@ describe('CustomPagesV1', () => {
       expect(testInstance.baseOptions.serviceUrl).toBe(CustomPagesV1.DEFAULT_SERVICE_URL);
     });
   });
+
   describe('service-level tests', () => {
     describe('positive tests', () => {
       test('construct service with global params', () => {
-        const serviceObj = new CustomPagesV1(service);
+        const serviceObj = new CustomPagesV1(customPagesServiceOptions);
         expect(serviceObj).not.toBeNull();
-        expect(serviceObj.crn).toEqual(service.crn);
-        expect(serviceObj.zoneIdentifier).toEqual(service.zoneIdentifier);
+        expect(serviceObj.crn).toEqual(customPagesServiceOptions.crn);
+        expect(serviceObj.zoneIdentifier).toEqual(customPagesServiceOptions.zoneIdentifier);
       });
     });
   });
+
   describe('listInstanceCustomPages', () => {
     describe('positive tests', () => {
-      test('should pass the right params to createRequest', () => {
+      function __listInstanceCustomPagesTest() {
         // Construct the params object for operation listInstanceCustomPages
-        const params = {};
+        const listInstanceCustomPagesParams = {};
 
-        const listInstanceCustomPagesResult = customPagesService.listInstanceCustomPages(params);
+        const listInstanceCustomPagesResult = customPagesService.listInstanceCustomPages(listInstanceCustomPagesParams);
 
         // all methods should return a Promise
         expectToBePromise(listInstanceCustomPagesResult);
@@ -141,27 +151,42 @@ describe('CustomPagesV1', () => {
         // assert that create request was called
         expect(createRequestMock).toHaveBeenCalledTimes(1);
 
-        const options = getOptions(createRequestMock);
+        const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(options, '/v1/{crn}/custom_pages', 'GET');
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/custom_pages', 'GET');
         const expectedAccept = 'application/json';
         const expectedContentType = undefined;
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
-        expect(options.path['crn']).toEqual(service.crn);
+        expect(mockRequestOptions.path.crn).toEqual(customPagesServiceOptions.crn);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __listInstanceCustomPagesTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        customPagesService.enableRetries();
+        __listInstanceCustomPagesTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        customPagesService.disableRetries();
+        __listInstanceCustomPagesTest();
       });
 
       test('should prioritize user-given headers', () => {
         // parameters
         const userAccept = 'fake/accept';
         const userContentType = 'fake/contentType';
-        const params = {
+        const listInstanceCustomPagesParams = {
           headers: {
             Accept: userAccept,
             'Content-Type': userContentType,
           },
         };
 
-        customPagesService.listInstanceCustomPages(params);
+        customPagesService.listInstanceCustomPages(listInstanceCustomPagesParams);
         checkMediaHeaders(createRequestMock, userAccept, userContentType);
       });
 
@@ -172,16 +197,17 @@ describe('CustomPagesV1', () => {
       });
     });
   });
+
   describe('getInstanceCustomPage', () => {
     describe('positive tests', () => {
-      test('should pass the right params to createRequest', () => {
+      function __getInstanceCustomPageTest() {
         // Construct the params object for operation getInstanceCustomPage
         const pageIdentifier = 'basic_challenge';
-        const params = {
-          pageIdentifier: pageIdentifier,
+        const getInstanceCustomPageParams = {
+          pageIdentifier,
         };
 
-        const getInstanceCustomPageResult = customPagesService.getInstanceCustomPage(params);
+        const getInstanceCustomPageResult = customPagesService.getInstanceCustomPage(getInstanceCustomPageParams);
 
         // all methods should return a Promise
         expectToBePromise(getInstanceCustomPageResult);
@@ -189,14 +215,29 @@ describe('CustomPagesV1', () => {
         // assert that create request was called
         expect(createRequestMock).toHaveBeenCalledTimes(1);
 
-        const options = getOptions(createRequestMock);
+        const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(options, '/v1/{crn}/custom_pages/{page_identifier}', 'GET');
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/custom_pages/{page_identifier}', 'GET');
         const expectedAccept = 'application/json';
         const expectedContentType = undefined;
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
-        expect(options.path['crn']).toEqual(service.crn);
-        expect(options.path['page_identifier']).toEqual(pageIdentifier);
+        expect(mockRequestOptions.path.crn).toEqual(customPagesServiceOptions.crn);
+        expect(mockRequestOptions.path.page_identifier).toEqual(pageIdentifier);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __getInstanceCustomPageTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        customPagesService.enableRetries();
+        __getInstanceCustomPageTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        customPagesService.disableRetries();
+        __getInstanceCustomPageTest();
       });
 
       test('should prioritize user-given headers', () => {
@@ -204,7 +245,7 @@ describe('CustomPagesV1', () => {
         const pageIdentifier = 'basic_challenge';
         const userAccept = 'fake/accept';
         const userContentType = 'fake/contentType';
-        const params = {
+        const getInstanceCustomPageParams = {
           pageIdentifier,
           headers: {
             Accept: userAccept,
@@ -212,7 +253,7 @@ describe('CustomPagesV1', () => {
           },
         };
 
-        customPagesService.getInstanceCustomPage(params);
+        customPagesService.getInstanceCustomPage(getInstanceCustomPageParams);
         checkMediaHeaders(createRequestMock, userAccept, userContentType);
       });
     });
@@ -229,31 +270,33 @@ describe('CustomPagesV1', () => {
         expect(err.message).toMatch(/Missing required parameters/);
       });
 
-      test('should reject promise when required params are not given', done => {
-        const getInstanceCustomPagePromise = customPagesService.getInstanceCustomPage();
-        expectToBePromise(getInstanceCustomPagePromise);
+      test('should reject promise when required params are not given', async () => {
+        let err;
+        try {
+          await customPagesService.getInstanceCustomPage();
+        } catch (e) {
+          err = e;
+        }
 
-        getInstanceCustomPagePromise.catch(err => {
-          expect(err.message).toMatch(/Missing required parameters/);
-          done();
-        });
+        expect(err.message).toMatch(/Missing required parameters/);
       });
     });
   });
+
   describe('updateInstanceCustomPage', () => {
     describe('positive tests', () => {
-      test('should pass the right params to createRequest', () => {
+      function __updateInstanceCustomPageTest() {
         // Construct the params object for operation updateInstanceCustomPage
         const pageIdentifier = 'basic_challenge';
         const url = 'https://www.example.com/basic_challenge_error.html';
         const state = 'customized';
-        const params = {
-          pageIdentifier: pageIdentifier,
-          url: url,
-          state: state,
+        const updateInstanceCustomPageParams = {
+          pageIdentifier,
+          url,
+          state,
         };
 
-        const updateInstanceCustomPageResult = customPagesService.updateInstanceCustomPage(params);
+        const updateInstanceCustomPageResult = customPagesService.updateInstanceCustomPage(updateInstanceCustomPageParams);
 
         // all methods should return a Promise
         expectToBePromise(updateInstanceCustomPageResult);
@@ -261,16 +304,31 @@ describe('CustomPagesV1', () => {
         // assert that create request was called
         expect(createRequestMock).toHaveBeenCalledTimes(1);
 
-        const options = getOptions(createRequestMock);
+        const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(options, '/v1/{crn}/custom_pages/{page_identifier}', 'PUT');
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/custom_pages/{page_identifier}', 'PUT');
         const expectedAccept = 'application/json';
         const expectedContentType = 'application/json';
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
-        expect(options.body['url']).toEqual(url);
-        expect(options.body['state']).toEqual(state);
-        expect(options.path['crn']).toEqual(service.crn);
-        expect(options.path['page_identifier']).toEqual(pageIdentifier);
+        expect(mockRequestOptions.body.url).toEqual(url);
+        expect(mockRequestOptions.body.state).toEqual(state);
+        expect(mockRequestOptions.path.crn).toEqual(customPagesServiceOptions.crn);
+        expect(mockRequestOptions.path.page_identifier).toEqual(pageIdentifier);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __updateInstanceCustomPageTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        customPagesService.enableRetries();
+        __updateInstanceCustomPageTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        customPagesService.disableRetries();
+        __updateInstanceCustomPageTest();
       });
 
       test('should prioritize user-given headers', () => {
@@ -278,7 +336,7 @@ describe('CustomPagesV1', () => {
         const pageIdentifier = 'basic_challenge';
         const userAccept = 'fake/accept';
         const userContentType = 'fake/contentType';
-        const params = {
+        const updateInstanceCustomPageParams = {
           pageIdentifier,
           headers: {
             Accept: userAccept,
@@ -286,7 +344,7 @@ describe('CustomPagesV1', () => {
           },
         };
 
-        customPagesService.updateInstanceCustomPage(params);
+        customPagesService.updateInstanceCustomPage(updateInstanceCustomPageParams);
         checkMediaHeaders(createRequestMock, userAccept, userContentType);
       });
     });
@@ -303,24 +361,26 @@ describe('CustomPagesV1', () => {
         expect(err.message).toMatch(/Missing required parameters/);
       });
 
-      test('should reject promise when required params are not given', done => {
-        const updateInstanceCustomPagePromise = customPagesService.updateInstanceCustomPage();
-        expectToBePromise(updateInstanceCustomPagePromise);
+      test('should reject promise when required params are not given', async () => {
+        let err;
+        try {
+          await customPagesService.updateInstanceCustomPage();
+        } catch (e) {
+          err = e;
+        }
 
-        updateInstanceCustomPagePromise.catch(err => {
-          expect(err.message).toMatch(/Missing required parameters/);
-          done();
-        });
+        expect(err.message).toMatch(/Missing required parameters/);
       });
     });
   });
+
   describe('listZoneCustomPages', () => {
     describe('positive tests', () => {
-      test('should pass the right params to createRequest', () => {
+      function __listZoneCustomPagesTest() {
         // Construct the params object for operation listZoneCustomPages
-        const params = {};
+        const listZoneCustomPagesParams = {};
 
-        const listZoneCustomPagesResult = customPagesService.listZoneCustomPages(params);
+        const listZoneCustomPagesResult = customPagesService.listZoneCustomPages(listZoneCustomPagesParams);
 
         // all methods should return a Promise
         expectToBePromise(listZoneCustomPagesResult);
@@ -328,28 +388,43 @@ describe('CustomPagesV1', () => {
         // assert that create request was called
         expect(createRequestMock).toHaveBeenCalledTimes(1);
 
-        const options = getOptions(createRequestMock);
+        const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(options, '/v1/{crn}/zones/{zone_identifier}/custom_pages', 'GET');
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_identifier}/custom_pages', 'GET');
         const expectedAccept = 'application/json';
         const expectedContentType = undefined;
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
-        expect(options.path['crn']).toEqual(service.crn);
-        expect(options.path['zone_identifier']).toEqual(service.zoneIdentifier);
+        expect(mockRequestOptions.path.crn).toEqual(customPagesServiceOptions.crn);
+        expect(mockRequestOptions.path.zone_identifier).toEqual(customPagesServiceOptions.zoneIdentifier);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __listZoneCustomPagesTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        customPagesService.enableRetries();
+        __listZoneCustomPagesTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        customPagesService.disableRetries();
+        __listZoneCustomPagesTest();
       });
 
       test('should prioritize user-given headers', () => {
         // parameters
         const userAccept = 'fake/accept';
         const userContentType = 'fake/contentType';
-        const params = {
+        const listZoneCustomPagesParams = {
           headers: {
             Accept: userAccept,
             'Content-Type': userContentType,
           },
         };
 
-        customPagesService.listZoneCustomPages(params);
+        customPagesService.listZoneCustomPages(listZoneCustomPagesParams);
         checkMediaHeaders(createRequestMock, userAccept, userContentType);
       });
 
@@ -360,16 +435,17 @@ describe('CustomPagesV1', () => {
       });
     });
   });
+
   describe('getZoneCustomPage', () => {
     describe('positive tests', () => {
-      test('should pass the right params to createRequest', () => {
+      function __getZoneCustomPageTest() {
         // Construct the params object for operation getZoneCustomPage
         const pageIdentifier = 'basic_challenge';
-        const params = {
-          pageIdentifier: pageIdentifier,
+        const getZoneCustomPageParams = {
+          pageIdentifier,
         };
 
-        const getZoneCustomPageResult = customPagesService.getZoneCustomPage(params);
+        const getZoneCustomPageResult = customPagesService.getZoneCustomPage(getZoneCustomPageParams);
 
         // all methods should return a Promise
         expectToBePromise(getZoneCustomPageResult);
@@ -377,19 +453,30 @@ describe('CustomPagesV1', () => {
         // assert that create request was called
         expect(createRequestMock).toHaveBeenCalledTimes(1);
 
-        const options = getOptions(createRequestMock);
+        const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          options,
-          '/v1/{crn}/zones/{zone_identifier}/custom_pages/{page_identifier}',
-          'GET'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_identifier}/custom_pages/{page_identifier}', 'GET');
         const expectedAccept = 'application/json';
         const expectedContentType = undefined;
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
-        expect(options.path['crn']).toEqual(service.crn);
-        expect(options.path['zone_identifier']).toEqual(service.zoneIdentifier);
-        expect(options.path['page_identifier']).toEqual(pageIdentifier);
+        expect(mockRequestOptions.path.crn).toEqual(customPagesServiceOptions.crn);
+        expect(mockRequestOptions.path.zone_identifier).toEqual(customPagesServiceOptions.zoneIdentifier);
+        expect(mockRequestOptions.path.page_identifier).toEqual(pageIdentifier);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __getZoneCustomPageTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        customPagesService.enableRetries();
+        __getZoneCustomPageTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        customPagesService.disableRetries();
+        __getZoneCustomPageTest();
       });
 
       test('should prioritize user-given headers', () => {
@@ -397,7 +484,7 @@ describe('CustomPagesV1', () => {
         const pageIdentifier = 'basic_challenge';
         const userAccept = 'fake/accept';
         const userContentType = 'fake/contentType';
-        const params = {
+        const getZoneCustomPageParams = {
           pageIdentifier,
           headers: {
             Accept: userAccept,
@@ -405,7 +492,7 @@ describe('CustomPagesV1', () => {
           },
         };
 
-        customPagesService.getZoneCustomPage(params);
+        customPagesService.getZoneCustomPage(getZoneCustomPageParams);
         checkMediaHeaders(createRequestMock, userAccept, userContentType);
       });
     });
@@ -422,31 +509,33 @@ describe('CustomPagesV1', () => {
         expect(err.message).toMatch(/Missing required parameters/);
       });
 
-      test('should reject promise when required params are not given', done => {
-        const getZoneCustomPagePromise = customPagesService.getZoneCustomPage();
-        expectToBePromise(getZoneCustomPagePromise);
+      test('should reject promise when required params are not given', async () => {
+        let err;
+        try {
+          await customPagesService.getZoneCustomPage();
+        } catch (e) {
+          err = e;
+        }
 
-        getZoneCustomPagePromise.catch(err => {
-          expect(err.message).toMatch(/Missing required parameters/);
-          done();
-        });
+        expect(err.message).toMatch(/Missing required parameters/);
       });
     });
   });
+
   describe('updateZoneCustomPage', () => {
     describe('positive tests', () => {
-      test('should pass the right params to createRequest', () => {
+      function __updateZoneCustomPageTest() {
         // Construct the params object for operation updateZoneCustomPage
         const pageIdentifier = 'basic_challenge';
         const url = 'https://www.example.com/basic_challenge_error.html';
         const state = 'customized';
-        const params = {
-          pageIdentifier: pageIdentifier,
-          url: url,
-          state: state,
+        const updateZoneCustomPageParams = {
+          pageIdentifier,
+          url,
+          state,
         };
 
-        const updateZoneCustomPageResult = customPagesService.updateZoneCustomPage(params);
+        const updateZoneCustomPageResult = customPagesService.updateZoneCustomPage(updateZoneCustomPageParams);
 
         // all methods should return a Promise
         expectToBePromise(updateZoneCustomPageResult);
@@ -454,21 +543,32 @@ describe('CustomPagesV1', () => {
         // assert that create request was called
         expect(createRequestMock).toHaveBeenCalledTimes(1);
 
-        const options = getOptions(createRequestMock);
+        const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          options,
-          '/v1/{crn}/zones/{zone_identifier}/custom_pages/{page_identifier}',
-          'PUT'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_identifier}/custom_pages/{page_identifier}', 'PUT');
         const expectedAccept = 'application/json';
         const expectedContentType = 'application/json';
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
-        expect(options.body['url']).toEqual(url);
-        expect(options.body['state']).toEqual(state);
-        expect(options.path['crn']).toEqual(service.crn);
-        expect(options.path['zone_identifier']).toEqual(service.zoneIdentifier);
-        expect(options.path['page_identifier']).toEqual(pageIdentifier);
+        expect(mockRequestOptions.body.url).toEqual(url);
+        expect(mockRequestOptions.body.state).toEqual(state);
+        expect(mockRequestOptions.path.crn).toEqual(customPagesServiceOptions.crn);
+        expect(mockRequestOptions.path.zone_identifier).toEqual(customPagesServiceOptions.zoneIdentifier);
+        expect(mockRequestOptions.path.page_identifier).toEqual(pageIdentifier);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __updateZoneCustomPageTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        customPagesService.enableRetries();
+        __updateZoneCustomPageTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        customPagesService.disableRetries();
+        __updateZoneCustomPageTest();
       });
 
       test('should prioritize user-given headers', () => {
@@ -476,7 +576,7 @@ describe('CustomPagesV1', () => {
         const pageIdentifier = 'basic_challenge';
         const userAccept = 'fake/accept';
         const userContentType = 'fake/contentType';
-        const params = {
+        const updateZoneCustomPageParams = {
           pageIdentifier,
           headers: {
             Accept: userAccept,
@@ -484,7 +584,7 @@ describe('CustomPagesV1', () => {
           },
         };
 
-        customPagesService.updateZoneCustomPage(params);
+        customPagesService.updateZoneCustomPage(updateZoneCustomPageParams);
         checkMediaHeaders(createRequestMock, userAccept, userContentType);
       });
     });
@@ -501,14 +601,15 @@ describe('CustomPagesV1', () => {
         expect(err.message).toMatch(/Missing required parameters/);
       });
 
-      test('should reject promise when required params are not given', done => {
-        const updateZoneCustomPagePromise = customPagesService.updateZoneCustomPage();
-        expectToBePromise(updateZoneCustomPagePromise);
+      test('should reject promise when required params are not given', async () => {
+        let err;
+        try {
+          await customPagesService.updateZoneCustomPage();
+        } catch (e) {
+          err = e;
+        }
 
-        updateZoneCustomPagePromise.catch(err => {
-          expect(err.message).toMatch(/Missing required parameters/);
-          done();
-        });
+        expect(err.message).toMatch(/Missing required parameters/);
       });
     });
   });

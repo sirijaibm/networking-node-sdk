@@ -326,4 +326,136 @@ describe('CustomPagesV1', () => {
       }
     });
   });
+
+test('should successfully list instance custom pages', async done => {
+  try {
+    const params = {};
+    const response = await customPagesV1.listInstanceCustomPages(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully get instance custom page', async done => {
+  try {
+    const params = {
+      pageIdentifier: 'basic_challenge',
+    };
+    const response = await customPagesV1.getInstanceCustomPage(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully update instance custom page', async done => {
+  try {
+    const params = {
+      pageIdentifier: 'basic_challenge',
+      url: 'https://example.com/custom-page.html',
+      state: 'customized',
+    };
+    const response = await customPagesV1.updateInstanceCustomPage(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully list zone custom pages', async done => {
+  try {
+    const params = {};
+    const response = await customPagesV1.listZoneCustomPages(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully get zone custom page', async done => {
+  try {
+    const params = {
+      pageIdentifier: 'basic_challenge',
+    };
+    const response = await customPagesV1.getZoneCustomPage(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully update zone custom page', async done => {
+  try {
+    const params = {
+      pageIdentifier: 'basic_challenge',
+      url: 'https://example.com/custom-page.html',
+      state: 'customized',
+    };
+    const response = await customPagesV1.updateZoneCustomPage(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
 });

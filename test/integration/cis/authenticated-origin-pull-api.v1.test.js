@@ -433,4 +433,299 @@ describe('Authenticated Origin Pull', () => {
       }
     });
   });
+
+test('should successfully delete hostname origin pull certificate', async done => {
+  try {
+    const params = {
+      certIdentifier: 'test-cert-id',
+    };
+    const response = await authenticatedOriginPullApiV1.deleteHostnameOriginPullCertificate(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+      expect(result.success).toBeTruthy();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully delete zone origin pull certificate', async done => {
+  try {
+    const params = {
+      certIdentifier: 'test-cert-id',
+    };
+    const response = await authenticatedOriginPullApiV1.deleteZoneOriginPullCertificate(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+      expect(result.success).toBeTruthy();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully get hostname origin pull certificate', async done => {
+  try {
+    const params = {
+      certIdentifier: 'test-cert-id',
+    };
+    const response = await authenticatedOriginPullApiV1.getHostnameOriginPullCertificate(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+      expect(result.success).toBeTruthy();
+      expect(result.result.id).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully get hostname origin pull settings', async done => {
+  try {
+    const params = {
+      hostname: 'example.com',
+    };
+    const response = await authenticatedOriginPullApiV1.getHostnameOriginPullSettings(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+      expect(result.success).toBeTruthy();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully get zone origin pull certificate', async done => {
+  try {
+    const params = {
+      certIdentifier: 'test-cert-id',
+    };
+    const response = await authenticatedOriginPullApiV1.getZoneOriginPullCertificate(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+      expect(result.success).toBeTruthy();
+      expect(result.result.id).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully get zone origin pull settings', async done => {
+  try {
+    const response = await authenticatedOriginPullApiV1.getZoneOriginPullSettings();
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+      expect(result.success).toBeTruthy();
+      expect(result.result.enabled).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully list all per hostname authenticated origin pull certificates', async done => {
+  try {
+    const response = await authenticatedOriginPullApiV1.listAllPerHostnameAuthenticatedOriginPullCertificates();
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+      expect(result.success).toBeTruthy();
+      expect(Array.isArray(result.result)).toBeTruthy();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully list all per hostname authenticated origin pull settings', async done => {
+  try {
+    const response = await authenticatedOriginPullApiV1.listAllPerHostnameAuthenticatedOriginPullSettings();
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+      expect(result.success).toBeTruthy();
+      expect(Array.isArray(result.result)).toBeTruthy();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully list zone origin pull certificates', async done => {
+  try {
+    const response = await authenticatedOriginPullApiV1.listZoneOriginPullCertificates();
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+      expect(result.success).toBeTruthy();
+      expect(Array.isArray(result.result)).toBeTruthy();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully set hostname origin pull settings', async done => {
+  try {
+    const hostnameOriginPullSettingsModel = {
+      hostname: 'example.com',
+      cert_id: 'test-cert-id',
+      enabled: true,
+    };
+    const params = {
+      config: [hostnameOriginPullSettingsModel],
+    };
+    const response = await authenticatedOriginPullApiV1.setHostnameOriginPullSettings(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+      expect(result.success).toBeTruthy();
+      expect(Array.isArray(result.result)).toBeTruthy();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully set zone origin pull settings', async done => {
+  try {
+    const params = {
+      enabled: true,
+    };
+    const response = await authenticatedOriginPullApiV1.setZoneOriginPullSettings(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+      expect(result.success).toBeTruthy();
+      expect(result.result.enabled).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully upload hostname origin pull certificate', async done => {
+  try {
+    const certificate = '-----BEGIN CERTIFICATE-----\nMIIE...certificate content...\n-----END CERTIFICATE-----';
+    const privateKey = '-----BEGIN PRIVATE KEY-----\nMIIE...private key content...\n-----END PRIVATE KEY-----';
+    const params = {
+      certificate: certificate,
+      privateKey: privateKey,
+    };
+    const response = await authenticatedOriginPullApiV1.uploadHostnameOriginPullCertificate(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(201);
+
+    const { result } = response || {};
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+      expect(result.success).toBeTruthy();
+      expect(result.result.id).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully upload zone origin pull certificate', async done => {
+  try {
+    const certificate = '-----BEGIN CERTIFICATE-----\nMIIE...certificate content...\n-----END CERTIFICATE-----';
+    const privateKey = '-----BEGIN PRIVATE KEY-----\nMIIE...private key content...\n-----END PRIVATE KEY-----';
+    const params = {
+      certificate: certificate,
+      privateKey: privateKey,
+    };
+    const response = await authenticatedOriginPullApiV1.uploadZoneOriginPullCertificate(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(201);
+
+    const { result } = response || {};
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+      expect(result.success).toBeTruthy();
+      expect(result.result.id).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
 });

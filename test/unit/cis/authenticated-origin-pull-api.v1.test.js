@@ -1,5 +1,5 @@
 /**
- * (C) Copyright IBM Corp. 2022.
+ * (C) Copyright IBM Corp. 2026.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,10 +15,10 @@
  */
 
 // need to import the whole package to mock getAuthenticatorFromEnvironment
-const core = require('ibm-cloud-sdk-core');
-const { NoAuthAuthenticator, unitTestUtils } = core;
+const sdkCorePackage = require('ibm-cloud-sdk-core');
 
-const AuthenticatedOriginPullApiV1 = require('../../../dist/cis/authenticated-origin-pull-apiv1/v1');
+const { NoAuthAuthenticator } = sdkCorePackage;
+const AuthenticatedOriginPullApiV1 = require('../../dist/authenticated-origin-pull-api/v1');
 
 const {
   getOptions,
@@ -36,9 +36,7 @@ const authenticatedOriginPullApiServiceOptions = {
   zoneIdentifier: 'testString',
 };
 
-const authenticatedOriginPullApiService = new AuthenticatedOriginPullApiV1(
-  authenticatedOriginPullApiServiceOptions
-);
+const authenticatedOriginPullApiService = new AuthenticatedOriginPullApiV1(authenticatedOriginPullApiServiceOptions);
 
 let createRequestMock = null;
 function mock_createRequest() {
@@ -49,7 +47,7 @@ function mock_createRequest() {
 }
 
 // dont actually construct an authenticator
-const getAuthenticatorMock = jest.spyOn(core, 'getAuthenticatorFromEnvironment');
+const getAuthenticatorMock = jest.spyOn(sdkCorePackage, 'getAuthenticatorFromEnvironment');
 getAuthenticatorMock.mockImplementation(() => new NoAuthAuthenticator());
 
 // used for the service construction tests
@@ -78,12 +76,8 @@ describe('AuthenticatedOriginPullApiV1', () => {
 
       expect(getAuthenticatorMock).toHaveBeenCalled();
       expect(testInstance.baseOptions.authenticator).toBeInstanceOf(NoAuthAuthenticator);
-      expect(testInstance.baseOptions.serviceName).toBe(
-        AuthenticatedOriginPullApiV1.DEFAULT_SERVICE_NAME
-      );
-      expect(testInstance.baseOptions.serviceUrl).toBe(
-        AuthenticatedOriginPullApiV1.DEFAULT_SERVICE_URL
-      );
+      expect(testInstance.baseOptions.serviceName).toBe(AuthenticatedOriginPullApiV1.DEFAULT_SERVICE_NAME);
+      expect(testInstance.baseOptions.serviceUrl).toBe(AuthenticatedOriginPullApiV1.DEFAULT_SERVICE_URL);
       expect(testInstance).toBeInstanceOf(AuthenticatedOriginPullApiV1);
     });
 
@@ -129,23 +123,17 @@ describe('AuthenticatedOriginPullApiV1', () => {
 
       const testInstance = new AuthenticatedOriginPullApiV1(options);
 
-      expect(testInstance.baseOptions.serviceUrl).toBe(
-        AuthenticatedOriginPullApiV1.DEFAULT_SERVICE_URL
-      );
+      expect(testInstance.baseOptions.serviceUrl).toBe(AuthenticatedOriginPullApiV1.DEFAULT_SERVICE_URL);
     });
   });
 
   describe('service-level tests', () => {
     describe('positive tests', () => {
       test('construct service with global params', () => {
-        const serviceObj = new AuthenticatedOriginPullApiV1(
-          authenticatedOriginPullApiServiceOptions
-        );
+        const serviceObj = new AuthenticatedOriginPullApiV1(authenticatedOriginPullApiServiceOptions);
         expect(serviceObj).not.toBeNull();
         expect(serviceObj.crn).toEqual(authenticatedOriginPullApiServiceOptions.crn);
-        expect(serviceObj.zoneIdentifier).toEqual(
-          authenticatedOriginPullApiServiceOptions.zoneIdentifier
-        );
+        expect(serviceObj.zoneIdentifier).toEqual(authenticatedOriginPullApiServiceOptions.zoneIdentifier);
       });
     });
   });
@@ -159,9 +147,7 @@ describe('AuthenticatedOriginPullApiV1', () => {
           xCorrelationId,
         };
 
-        const getZoneOriginPullSettingsResult = authenticatedOriginPullApiService.getZoneOriginPullSettings(
-          getZoneOriginPullSettingsParams
-        );
+        const getZoneOriginPullSettingsResult = authenticatedOriginPullApiService.getZoneOriginPullSettings(getZoneOriginPullSettingsParams);
 
         // all methods should return a Promise
         expectToBePromise(getZoneOriginPullSettingsResult);
@@ -171,19 +157,13 @@ describe('AuthenticatedOriginPullApiV1', () => {
 
         const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          mockRequestOptions,
-          '/v1/{crn}/zones/{zone_identifier}/origin_tls_client_auth/settings',
-          'GET'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_identifier}/origin_tls_client_auth/settings', 'GET');
         const expectedAccept = 'application/json';
         const expectedContentType = undefined;
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
         checkUserHeader(createRequestMock, 'X-Correlation-ID', xCorrelationId);
         expect(mockRequestOptions.path.crn).toEqual(authenticatedOriginPullApiServiceOptions.crn);
-        expect(mockRequestOptions.path.zone_identifier).toEqual(
-          authenticatedOriginPullApiServiceOptions.zoneIdentifier
-        );
+        expect(mockRequestOptions.path.zone_identifier).toEqual(authenticatedOriginPullApiServiceOptions.zoneIdentifier);
       }
 
       test('should pass the right params to createRequest with enable and disable retries', () => {
@@ -212,9 +192,7 @@ describe('AuthenticatedOriginPullApiV1', () => {
           },
         };
 
-        authenticatedOriginPullApiService.getZoneOriginPullSettings(
-          getZoneOriginPullSettingsParams
-        );
+        authenticatedOriginPullApiService.getZoneOriginPullSettings(getZoneOriginPullSettingsParams);
         checkMediaHeaders(createRequestMock, userAccept, userContentType);
       });
 
@@ -237,9 +215,7 @@ describe('AuthenticatedOriginPullApiV1', () => {
           xCorrelationId,
         };
 
-        const setZoneOriginPullSettingsResult = authenticatedOriginPullApiService.setZoneOriginPullSettings(
-          setZoneOriginPullSettingsParams
-        );
+        const setZoneOriginPullSettingsResult = authenticatedOriginPullApiService.setZoneOriginPullSettings(setZoneOriginPullSettingsParams);
 
         // all methods should return a Promise
         expectToBePromise(setZoneOriginPullSettingsResult);
@@ -249,20 +225,14 @@ describe('AuthenticatedOriginPullApiV1', () => {
 
         const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          mockRequestOptions,
-          '/v1/{crn}/zones/{zone_identifier}/origin_tls_client_auth/settings',
-          'PUT'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_identifier}/origin_tls_client_auth/settings', 'PUT');
         const expectedAccept = 'application/json';
         const expectedContentType = 'application/json';
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
         checkUserHeader(createRequestMock, 'X-Correlation-ID', xCorrelationId);
         expect(mockRequestOptions.body.enabled).toEqual(enabled);
         expect(mockRequestOptions.path.crn).toEqual(authenticatedOriginPullApiServiceOptions.crn);
-        expect(mockRequestOptions.path.zone_identifier).toEqual(
-          authenticatedOriginPullApiServiceOptions.zoneIdentifier
-        );
+        expect(mockRequestOptions.path.zone_identifier).toEqual(authenticatedOriginPullApiServiceOptions.zoneIdentifier);
       }
 
       test('should pass the right params to createRequest with enable and disable retries', () => {
@@ -291,9 +261,7 @@ describe('AuthenticatedOriginPullApiV1', () => {
           },
         };
 
-        authenticatedOriginPullApiService.setZoneOriginPullSettings(
-          setZoneOriginPullSettingsParams
-        );
+        authenticatedOriginPullApiService.setZoneOriginPullSettings(setZoneOriginPullSettingsParams);
         checkMediaHeaders(createRequestMock, userAccept, userContentType);
       });
 
@@ -314,9 +282,7 @@ describe('AuthenticatedOriginPullApiV1', () => {
           xCorrelationId,
         };
 
-        const listZoneOriginPullCertificatesResult = authenticatedOriginPullApiService.listZoneOriginPullCertificates(
-          listZoneOriginPullCertificatesParams
-        );
+        const listZoneOriginPullCertificatesResult = authenticatedOriginPullApiService.listZoneOriginPullCertificates(listZoneOriginPullCertificatesParams);
 
         // all methods should return a Promise
         expectToBePromise(listZoneOriginPullCertificatesResult);
@@ -326,19 +292,13 @@ describe('AuthenticatedOriginPullApiV1', () => {
 
         const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          mockRequestOptions,
-          '/v1/{crn}/zones/{zone_identifier}/origin_tls_client_auth',
-          'GET'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_identifier}/origin_tls_client_auth', 'GET');
         const expectedAccept = 'application/json';
         const expectedContentType = undefined;
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
         checkUserHeader(createRequestMock, 'X-Correlation-ID', xCorrelationId);
         expect(mockRequestOptions.path.crn).toEqual(authenticatedOriginPullApiServiceOptions.crn);
-        expect(mockRequestOptions.path.zone_identifier).toEqual(
-          authenticatedOriginPullApiServiceOptions.zoneIdentifier
-        );
+        expect(mockRequestOptions.path.zone_identifier).toEqual(authenticatedOriginPullApiServiceOptions.zoneIdentifier);
       }
 
       test('should pass the right params to createRequest with enable and disable retries', () => {
@@ -367,9 +327,7 @@ describe('AuthenticatedOriginPullApiV1', () => {
           },
         };
 
-        authenticatedOriginPullApiService.listZoneOriginPullCertificates(
-          listZoneOriginPullCertificatesParams
-        );
+        authenticatedOriginPullApiService.listZoneOriginPullCertificates(listZoneOriginPullCertificatesParams);
         checkMediaHeaders(createRequestMock, userAccept, userContentType);
       });
 
@@ -385,9 +343,8 @@ describe('AuthenticatedOriginPullApiV1', () => {
     describe('positive tests', () => {
       function __uploadZoneOriginPullCertificateTest() {
         // Construct the params object for operation uploadZoneOriginPullCertificate
-        const certificate = '-----BEGIN CERTIFICATE-----\n......\n-----END CERTIFICATE-----\n';
-        const privateKey =
-          '-----BEGIN RSA PRIVATE KEY-----\n......\n-----END RSA PRIVATE KEY-----\n';
+        const certificate = '-----BEGIN CERTIFICATE-----\\n......\\n-----END CERTIFICATE-----\\n';
+        const privateKey = '-----BEGIN RSA PRIVATE KEY-----\\n......\\n-----END RSA PRIVATE KEY-----\\n';
         const xCorrelationId = 'testString';
         const uploadZoneOriginPullCertificateParams = {
           certificate,
@@ -395,9 +352,7 @@ describe('AuthenticatedOriginPullApiV1', () => {
           xCorrelationId,
         };
 
-        const uploadZoneOriginPullCertificateResult = authenticatedOriginPullApiService.uploadZoneOriginPullCertificate(
-          uploadZoneOriginPullCertificateParams
-        );
+        const uploadZoneOriginPullCertificateResult = authenticatedOriginPullApiService.uploadZoneOriginPullCertificate(uploadZoneOriginPullCertificateParams);
 
         // all methods should return a Promise
         expectToBePromise(uploadZoneOriginPullCertificateResult);
@@ -407,11 +362,7 @@ describe('AuthenticatedOriginPullApiV1', () => {
 
         const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          mockRequestOptions,
-          '/v1/{crn}/zones/{zone_identifier}/origin_tls_client_auth',
-          'POST'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_identifier}/origin_tls_client_auth', 'POST');
         const expectedAccept = 'application/json';
         const expectedContentType = 'application/json';
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
@@ -419,9 +370,7 @@ describe('AuthenticatedOriginPullApiV1', () => {
         expect(mockRequestOptions.body.certificate).toEqual(certificate);
         expect(mockRequestOptions.body.private_key).toEqual(privateKey);
         expect(mockRequestOptions.path.crn).toEqual(authenticatedOriginPullApiServiceOptions.crn);
-        expect(mockRequestOptions.path.zone_identifier).toEqual(
-          authenticatedOriginPullApiServiceOptions.zoneIdentifier
-        );
+        expect(mockRequestOptions.path.zone_identifier).toEqual(authenticatedOriginPullApiServiceOptions.zoneIdentifier);
       }
 
       test('should pass the right params to createRequest with enable and disable retries', () => {
@@ -450,9 +399,7 @@ describe('AuthenticatedOriginPullApiV1', () => {
           },
         };
 
-        authenticatedOriginPullApiService.uploadZoneOriginPullCertificate(
-          uploadZoneOriginPullCertificateParams
-        );
+        authenticatedOriginPullApiService.uploadZoneOriginPullCertificate(uploadZoneOriginPullCertificateParams);
         checkMediaHeaders(createRequestMock, userAccept, userContentType);
       });
 
@@ -475,9 +422,7 @@ describe('AuthenticatedOriginPullApiV1', () => {
           xCorrelationId,
         };
 
-        const getZoneOriginPullCertificateResult = authenticatedOriginPullApiService.getZoneOriginPullCertificate(
-          getZoneOriginPullCertificateParams
-        );
+        const getZoneOriginPullCertificateResult = authenticatedOriginPullApiService.getZoneOriginPullCertificate(getZoneOriginPullCertificateParams);
 
         // all methods should return a Promise
         expectToBePromise(getZoneOriginPullCertificateResult);
@@ -487,19 +432,13 @@ describe('AuthenticatedOriginPullApiV1', () => {
 
         const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          mockRequestOptions,
-          '/v1/{crn}/zones/{zone_identifier}/origin_tls_client_auth/{cert_identifier}',
-          'GET'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_identifier}/origin_tls_client_auth/{cert_identifier}', 'GET');
         const expectedAccept = 'application/json';
         const expectedContentType = undefined;
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
         checkUserHeader(createRequestMock, 'X-Correlation-ID', xCorrelationId);
         expect(mockRequestOptions.path.crn).toEqual(authenticatedOriginPullApiServiceOptions.crn);
-        expect(mockRequestOptions.path.zone_identifier).toEqual(
-          authenticatedOriginPullApiServiceOptions.zoneIdentifier
-        );
+        expect(mockRequestOptions.path.zone_identifier).toEqual(authenticatedOriginPullApiServiceOptions.zoneIdentifier);
         expect(mockRequestOptions.path.cert_identifier).toEqual(certIdentifier);
       }
 
@@ -531,9 +470,7 @@ describe('AuthenticatedOriginPullApiV1', () => {
           },
         };
 
-        authenticatedOriginPullApiService.getZoneOriginPullCertificate(
-          getZoneOriginPullCertificateParams
-        );
+        authenticatedOriginPullApiService.getZoneOriginPullCertificate(getZoneOriginPullCertificateParams);
         checkMediaHeaders(createRequestMock, userAccept, userContentType);
       });
     });
@@ -574,9 +511,7 @@ describe('AuthenticatedOriginPullApiV1', () => {
           xCorrelationId,
         };
 
-        const deleteZoneOriginPullCertificateResult = authenticatedOriginPullApiService.deleteZoneOriginPullCertificate(
-          deleteZoneOriginPullCertificateParams
-        );
+        const deleteZoneOriginPullCertificateResult = authenticatedOriginPullApiService.deleteZoneOriginPullCertificate(deleteZoneOriginPullCertificateParams);
 
         // all methods should return a Promise
         expectToBePromise(deleteZoneOriginPullCertificateResult);
@@ -586,19 +521,13 @@ describe('AuthenticatedOriginPullApiV1', () => {
 
         const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          mockRequestOptions,
-          '/v1/{crn}/zones/{zone_identifier}/origin_tls_client_auth/{cert_identifier}',
-          'DELETE'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_identifier}/origin_tls_client_auth/{cert_identifier}', 'DELETE');
         const expectedAccept = 'application/json';
         const expectedContentType = undefined;
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
         checkUserHeader(createRequestMock, 'X-Correlation-ID', xCorrelationId);
         expect(mockRequestOptions.path.crn).toEqual(authenticatedOriginPullApiServiceOptions.crn);
-        expect(mockRequestOptions.path.zone_identifier).toEqual(
-          authenticatedOriginPullApiServiceOptions.zoneIdentifier
-        );
+        expect(mockRequestOptions.path.zone_identifier).toEqual(authenticatedOriginPullApiServiceOptions.zoneIdentifier);
         expect(mockRequestOptions.path.cert_identifier).toEqual(certIdentifier);
       }
 
@@ -630,9 +559,7 @@ describe('AuthenticatedOriginPullApiV1', () => {
           },
         };
 
-        authenticatedOriginPullApiService.deleteZoneOriginPullCertificate(
-          deleteZoneOriginPullCertificateParams
-        );
+        authenticatedOriginPullApiService.deleteZoneOriginPullCertificate(deleteZoneOriginPullCertificateParams);
         checkMediaHeaders(createRequestMock, userAccept, userContentType);
       });
     });
@@ -671,9 +598,7 @@ describe('AuthenticatedOriginPullApiV1', () => {
           xCorrelationId,
         };
 
-        const listAllPerHostnameAuthenticatedOriginPullSettingsResult = authenticatedOriginPullApiService.listAllPerHostnameAuthenticatedOriginPullSettings(
-          listAllPerHostnameAuthenticatedOriginPullSettingsParams
-        );
+        const listAllPerHostnameAuthenticatedOriginPullSettingsResult = authenticatedOriginPullApiService.listAllPerHostnameAuthenticatedOriginPullSettings(listAllPerHostnameAuthenticatedOriginPullSettingsParams);
 
         // all methods should return a Promise
         expectToBePromise(listAllPerHostnameAuthenticatedOriginPullSettingsResult);
@@ -683,19 +608,13 @@ describe('AuthenticatedOriginPullApiV1', () => {
 
         const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          mockRequestOptions,
-          '/v1/{crn}/zones/{zone_identifier}/origin_tls_client_auth/hostnames',
-          'GET'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_identifier}/origin_tls_client_auth/hostnames', 'GET');
         const expectedAccept = 'application/json';
         const expectedContentType = undefined;
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
         checkUserHeader(createRequestMock, 'X-Correlation-ID', xCorrelationId);
         expect(mockRequestOptions.path.crn).toEqual(authenticatedOriginPullApiServiceOptions.crn);
-        expect(mockRequestOptions.path.zone_identifier).toEqual(
-          authenticatedOriginPullApiServiceOptions.zoneIdentifier
-        );
+        expect(mockRequestOptions.path.zone_identifier).toEqual(authenticatedOriginPullApiServiceOptions.zoneIdentifier);
       }
 
       test('should pass the right params to createRequest with enable and disable retries', () => {
@@ -724,9 +643,7 @@ describe('AuthenticatedOriginPullApiV1', () => {
           },
         };
 
-        authenticatedOriginPullApiService.listAllPerHostnameAuthenticatedOriginPullSettings(
-          listAllPerHostnameAuthenticatedOriginPullSettingsParams
-        );
+        authenticatedOriginPullApiService.listAllPerHostnameAuthenticatedOriginPullSettings(listAllPerHostnameAuthenticatedOriginPullSettingsParams);
         checkMediaHeaders(createRequestMock, userAccept, userContentType);
       });
 
@@ -758,9 +675,7 @@ describe('AuthenticatedOriginPullApiV1', () => {
           xCorrelationId,
         };
 
-        const setHostnameOriginPullSettingsResult = authenticatedOriginPullApiService.setHostnameOriginPullSettings(
-          setHostnameOriginPullSettingsParams
-        );
+        const setHostnameOriginPullSettingsResult = authenticatedOriginPullApiService.setHostnameOriginPullSettings(setHostnameOriginPullSettingsParams);
 
         // all methods should return a Promise
         expectToBePromise(setHostnameOriginPullSettingsResult);
@@ -770,20 +685,14 @@ describe('AuthenticatedOriginPullApiV1', () => {
 
         const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          mockRequestOptions,
-          '/v1/{crn}/zones/{zone_identifier}/origin_tls_client_auth/hostnames',
-          'PUT'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_identifier}/origin_tls_client_auth/hostnames', 'PUT');
         const expectedAccept = 'application/json';
         const expectedContentType = 'application/json';
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
         checkUserHeader(createRequestMock, 'X-Correlation-ID', xCorrelationId);
         expect(mockRequestOptions.body.config).toEqual(config);
         expect(mockRequestOptions.path.crn).toEqual(authenticatedOriginPullApiServiceOptions.crn);
-        expect(mockRequestOptions.path.zone_identifier).toEqual(
-          authenticatedOriginPullApiServiceOptions.zoneIdentifier
-        );
+        expect(mockRequestOptions.path.zone_identifier).toEqual(authenticatedOriginPullApiServiceOptions.zoneIdentifier);
       }
 
       test('should pass the right params to createRequest with enable and disable retries', () => {
@@ -812,9 +721,7 @@ describe('AuthenticatedOriginPullApiV1', () => {
           },
         };
 
-        authenticatedOriginPullApiService.setHostnameOriginPullSettings(
-          setHostnameOriginPullSettingsParams
-        );
+        authenticatedOriginPullApiService.setHostnameOriginPullSettings(setHostnameOriginPullSettingsParams);
         checkMediaHeaders(createRequestMock, userAccept, userContentType);
       });
 
@@ -837,9 +744,7 @@ describe('AuthenticatedOriginPullApiV1', () => {
           xCorrelationId,
         };
 
-        const getHostnameOriginPullSettingsResult = authenticatedOriginPullApiService.getHostnameOriginPullSettings(
-          getHostnameOriginPullSettingsParams
-        );
+        const getHostnameOriginPullSettingsResult = authenticatedOriginPullApiService.getHostnameOriginPullSettings(getHostnameOriginPullSettingsParams);
 
         // all methods should return a Promise
         expectToBePromise(getHostnameOriginPullSettingsResult);
@@ -849,19 +754,13 @@ describe('AuthenticatedOriginPullApiV1', () => {
 
         const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          mockRequestOptions,
-          '/v1/{crn}/zones/{zone_identifier}/origin_tls_client_auth/hostnames/{hostname}',
-          'GET'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_identifier}/origin_tls_client_auth/hostnames/{hostname}', 'GET');
         const expectedAccept = 'application/json';
         const expectedContentType = undefined;
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
         checkUserHeader(createRequestMock, 'X-Correlation-ID', xCorrelationId);
         expect(mockRequestOptions.path.crn).toEqual(authenticatedOriginPullApiServiceOptions.crn);
-        expect(mockRequestOptions.path.zone_identifier).toEqual(
-          authenticatedOriginPullApiServiceOptions.zoneIdentifier
-        );
+        expect(mockRequestOptions.path.zone_identifier).toEqual(authenticatedOriginPullApiServiceOptions.zoneIdentifier);
         expect(mockRequestOptions.path.hostname).toEqual(hostname);
       }
 
@@ -893,9 +792,7 @@ describe('AuthenticatedOriginPullApiV1', () => {
           },
         };
 
-        authenticatedOriginPullApiService.getHostnameOriginPullSettings(
-          getHostnameOriginPullSettingsParams
-        );
+        authenticatedOriginPullApiService.getHostnameOriginPullSettings(getHostnameOriginPullSettingsParams);
         checkMediaHeaders(createRequestMock, userAccept, userContentType);
       });
     });
@@ -934,9 +831,7 @@ describe('AuthenticatedOriginPullApiV1', () => {
           xCorrelationId,
         };
 
-        const listAllPerHostnameAuthenticatedOriginPullCertificatesResult = authenticatedOriginPullApiService.listAllPerHostnameAuthenticatedOriginPullCertificates(
-          listAllPerHostnameAuthenticatedOriginPullCertificatesParams
-        );
+        const listAllPerHostnameAuthenticatedOriginPullCertificatesResult = authenticatedOriginPullApiService.listAllPerHostnameAuthenticatedOriginPullCertificates(listAllPerHostnameAuthenticatedOriginPullCertificatesParams);
 
         // all methods should return a Promise
         expectToBePromise(listAllPerHostnameAuthenticatedOriginPullCertificatesResult);
@@ -946,19 +841,13 @@ describe('AuthenticatedOriginPullApiV1', () => {
 
         const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          mockRequestOptions,
-          '/v1/{crn}/zones/{zone_identifier}/origin_tls_client_auth/hostnames/certificates',
-          'GET'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_identifier}/origin_tls_client_auth/hostnames/certificates', 'GET');
         const expectedAccept = 'application/json';
         const expectedContentType = undefined;
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
         checkUserHeader(createRequestMock, 'X-Correlation-ID', xCorrelationId);
         expect(mockRequestOptions.path.crn).toEqual(authenticatedOriginPullApiServiceOptions.crn);
-        expect(mockRequestOptions.path.zone_identifier).toEqual(
-          authenticatedOriginPullApiServiceOptions.zoneIdentifier
-        );
+        expect(mockRequestOptions.path.zone_identifier).toEqual(authenticatedOriginPullApiServiceOptions.zoneIdentifier);
       }
 
       test('should pass the right params to createRequest with enable and disable retries', () => {
@@ -987,9 +876,7 @@ describe('AuthenticatedOriginPullApiV1', () => {
           },
         };
 
-        authenticatedOriginPullApiService.listAllPerHostnameAuthenticatedOriginPullCertificates(
-          listAllPerHostnameAuthenticatedOriginPullCertificatesParams
-        );
+        authenticatedOriginPullApiService.listAllPerHostnameAuthenticatedOriginPullCertificates(listAllPerHostnameAuthenticatedOriginPullCertificatesParams);
         checkMediaHeaders(createRequestMock, userAccept, userContentType);
       });
 
@@ -1005,9 +892,8 @@ describe('AuthenticatedOriginPullApiV1', () => {
     describe('positive tests', () => {
       function __uploadHostnameOriginPullCertificateTest() {
         // Construct the params object for operation uploadHostnameOriginPullCertificate
-        const certificate = '-----BEGIN CERTIFICATE-----\n......\n-----END CERTIFICATE-----\n';
-        const privateKey =
-          '-----BEGIN RSA PRIVATE KEY-----\n......\n-----END RSA PRIVATE KEY-----\n';
+        const certificate = '-----BEGIN CERTIFICATE-----\\n......\\n-----END CERTIFICATE-----\\n';
+        const privateKey = '-----BEGIN RSA PRIVATE KEY-----\\n......\\n-----END RSA PRIVATE KEY-----\\n';
         const xCorrelationId = 'testString';
         const uploadHostnameOriginPullCertificateParams = {
           certificate,
@@ -1015,9 +901,7 @@ describe('AuthenticatedOriginPullApiV1', () => {
           xCorrelationId,
         };
 
-        const uploadHostnameOriginPullCertificateResult = authenticatedOriginPullApiService.uploadHostnameOriginPullCertificate(
-          uploadHostnameOriginPullCertificateParams
-        );
+        const uploadHostnameOriginPullCertificateResult = authenticatedOriginPullApiService.uploadHostnameOriginPullCertificate(uploadHostnameOriginPullCertificateParams);
 
         // all methods should return a Promise
         expectToBePromise(uploadHostnameOriginPullCertificateResult);
@@ -1027,11 +911,7 @@ describe('AuthenticatedOriginPullApiV1', () => {
 
         const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          mockRequestOptions,
-          '/v1/{crn}/zones/{zone_identifier}/origin_tls_client_auth/hostnames/certificates',
-          'POST'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_identifier}/origin_tls_client_auth/hostnames/certificates', 'POST');
         const expectedAccept = 'application/json';
         const expectedContentType = 'application/json';
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
@@ -1039,9 +919,7 @@ describe('AuthenticatedOriginPullApiV1', () => {
         expect(mockRequestOptions.body.certificate).toEqual(certificate);
         expect(mockRequestOptions.body.private_key).toEqual(privateKey);
         expect(mockRequestOptions.path.crn).toEqual(authenticatedOriginPullApiServiceOptions.crn);
-        expect(mockRequestOptions.path.zone_identifier).toEqual(
-          authenticatedOriginPullApiServiceOptions.zoneIdentifier
-        );
+        expect(mockRequestOptions.path.zone_identifier).toEqual(authenticatedOriginPullApiServiceOptions.zoneIdentifier);
       }
 
       test('should pass the right params to createRequest with enable and disable retries', () => {
@@ -1070,9 +948,7 @@ describe('AuthenticatedOriginPullApiV1', () => {
           },
         };
 
-        authenticatedOriginPullApiService.uploadHostnameOriginPullCertificate(
-          uploadHostnameOriginPullCertificateParams
-        );
+        authenticatedOriginPullApiService.uploadHostnameOriginPullCertificate(uploadHostnameOriginPullCertificateParams);
         checkMediaHeaders(createRequestMock, userAccept, userContentType);
       });
 
@@ -1095,9 +971,7 @@ describe('AuthenticatedOriginPullApiV1', () => {
           xCorrelationId,
         };
 
-        const getHostnameOriginPullCertificateResult = authenticatedOriginPullApiService.getHostnameOriginPullCertificate(
-          getHostnameOriginPullCertificateParams
-        );
+        const getHostnameOriginPullCertificateResult = authenticatedOriginPullApiService.getHostnameOriginPullCertificate(getHostnameOriginPullCertificateParams);
 
         // all methods should return a Promise
         expectToBePromise(getHostnameOriginPullCertificateResult);
@@ -1107,19 +981,13 @@ describe('AuthenticatedOriginPullApiV1', () => {
 
         const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          mockRequestOptions,
-          '/v1/{crn}/zones/{zone_identifier}/origin_tls_client_auth/hostnames/certificates/{cert_identifier}',
-          'GET'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_identifier}/origin_tls_client_auth/hostnames/certificates/{cert_identifier}', 'GET');
         const expectedAccept = 'application/json';
         const expectedContentType = undefined;
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
         checkUserHeader(createRequestMock, 'X-Correlation-ID', xCorrelationId);
         expect(mockRequestOptions.path.crn).toEqual(authenticatedOriginPullApiServiceOptions.crn);
-        expect(mockRequestOptions.path.zone_identifier).toEqual(
-          authenticatedOriginPullApiServiceOptions.zoneIdentifier
-        );
+        expect(mockRequestOptions.path.zone_identifier).toEqual(authenticatedOriginPullApiServiceOptions.zoneIdentifier);
         expect(mockRequestOptions.path.cert_identifier).toEqual(certIdentifier);
       }
 
@@ -1151,9 +1019,7 @@ describe('AuthenticatedOriginPullApiV1', () => {
           },
         };
 
-        authenticatedOriginPullApiService.getHostnameOriginPullCertificate(
-          getHostnameOriginPullCertificateParams
-        );
+        authenticatedOriginPullApiService.getHostnameOriginPullCertificate(getHostnameOriginPullCertificateParams);
         checkMediaHeaders(createRequestMock, userAccept, userContentType);
       });
     });
@@ -1194,9 +1060,7 @@ describe('AuthenticatedOriginPullApiV1', () => {
           xCorrelationId,
         };
 
-        const deleteHostnameOriginPullCertificateResult = authenticatedOriginPullApiService.deleteHostnameOriginPullCertificate(
-          deleteHostnameOriginPullCertificateParams
-        );
+        const deleteHostnameOriginPullCertificateResult = authenticatedOriginPullApiService.deleteHostnameOriginPullCertificate(deleteHostnameOriginPullCertificateParams);
 
         // all methods should return a Promise
         expectToBePromise(deleteHostnameOriginPullCertificateResult);
@@ -1206,19 +1070,13 @@ describe('AuthenticatedOriginPullApiV1', () => {
 
         const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          mockRequestOptions,
-          '/v1/{crn}/zones/{zone_identifier}/origin_tls_client_auth/hostnames/certificates/{cert_identifier}',
-          'DELETE'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_identifier}/origin_tls_client_auth/hostnames/certificates/{cert_identifier}', 'DELETE');
         const expectedAccept = 'application/json';
         const expectedContentType = undefined;
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
         checkUserHeader(createRequestMock, 'X-Correlation-ID', xCorrelationId);
         expect(mockRequestOptions.path.crn).toEqual(authenticatedOriginPullApiServiceOptions.crn);
-        expect(mockRequestOptions.path.zone_identifier).toEqual(
-          authenticatedOriginPullApiServiceOptions.zoneIdentifier
-        );
+        expect(mockRequestOptions.path.zone_identifier).toEqual(authenticatedOriginPullApiServiceOptions.zoneIdentifier);
         expect(mockRequestOptions.path.cert_identifier).toEqual(certIdentifier);
       }
 
@@ -1250,9 +1108,7 @@ describe('AuthenticatedOriginPullApiV1', () => {
           },
         };
 
-        authenticatedOriginPullApiService.deleteHostnameOriginPullCertificate(
-          deleteHostnameOriginPullCertificateParams
-        );
+        authenticatedOriginPullApiService.deleteHostnameOriginPullCertificate(deleteHostnameOriginPullCertificateParams);
         checkMediaHeaders(createRequestMock, userAccept, userContentType);
       });
     });

@@ -1,5 +1,5 @@
 /**
- * (C) Copyright IBM Corp. 2021.
+ * (C) Copyright IBM Corp. 2026.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,13 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-'use strict';
 
 // need to import the whole package to mock getAuthenticatorFromEnvironment
-const core = require('ibm-cloud-sdk-core');
-const { NoAuthAuthenticator, unitTestUtils } = core;
+const sdkCorePackage = require('ibm-cloud-sdk-core');
 
-const EdgeFunctionsApiV1 = require('../../../dist/cis/edgefunctionsapiv1/v1');
+const { NoAuthAuthenticator } = sdkCorePackage;
+const EdgeFunctionsApiV1 = require('../../dist/edge-functions-api/v1');
 
 const {
   getOptions,
@@ -30,39 +29,47 @@ const {
   checkForSuccessfulExecution,
 } = require('@ibm-cloud/sdk-test-utilities');
 
-const service = {
+const edgeFunctionsApiServiceOptions = {
   authenticator: new NoAuthAuthenticator(),
   url: 'https://api.cis.cloud.ibm.com',
   crn: 'testString',
   zoneIdentifier: 'testString',
 };
 
-const edgeFunctionsApiService = new EdgeFunctionsApiV1(service);
+const edgeFunctionsApiService = new EdgeFunctionsApiV1(edgeFunctionsApiServiceOptions);
 
-// dont actually create a request
-const createRequestMock = jest.spyOn(edgeFunctionsApiService, 'createRequest');
-createRequestMock.mockImplementation(() => Promise.resolve());
+let createRequestMock = null;
+function mock_createRequest() {
+  if (!createRequestMock) {
+    createRequestMock = jest.spyOn(edgeFunctionsApiService, 'createRequest');
+    createRequestMock.mockImplementation(() => Promise.resolve());
+  }
+}
 
 // dont actually construct an authenticator
-const getAuthenticatorMock = jest.spyOn(core, 'getAuthenticatorFromEnvironment');
+const getAuthenticatorMock = jest.spyOn(sdkCorePackage, 'getAuthenticatorFromEnvironment');
 getAuthenticatorMock.mockImplementation(() => new NoAuthAuthenticator());
-
-afterEach(() => {
-  createRequestMock.mockClear();
-  getAuthenticatorMock.mockClear();
-});
 
 // used for the service construction tests
 let requiredGlobals;
-beforeEach(() => {
-  // these are changed when passed into the factory/constructor, so re-init
-  requiredGlobals = {
-    crn: 'testString',
-    zoneIdentifier: 'testString',
-  };
-});
 
 describe('EdgeFunctionsApiV1', () => {
+  beforeEach(() => {
+    mock_createRequest();
+    // these are changed when passed into the factory/constructor, so re-init
+    requiredGlobals = {
+      crn: 'testString',
+      zoneIdentifier: 'testString',
+    };
+  });
+
+  afterEach(() => {
+    if (createRequestMock) {
+      createRequestMock.mockClear();
+    }
+    getAuthenticatorMock.mockClear();
+  });
+
   describe('the newInstance method', () => {
     test('should use defaults when options not provided', () => {
       const testInstance = EdgeFunctionsApiV1.newInstance(requiredGlobals);
@@ -92,6 +99,7 @@ describe('EdgeFunctionsApiV1', () => {
       expect(testInstance).toBeInstanceOf(EdgeFunctionsApiV1);
     });
   });
+
   describe('the constructor', () => {
     test('use user-given service url', () => {
       let options = {
@@ -118,28 +126,28 @@ describe('EdgeFunctionsApiV1', () => {
       expect(testInstance.baseOptions.serviceUrl).toBe(EdgeFunctionsApiV1.DEFAULT_SERVICE_URL);
     });
   });
+
   describe('service-level tests', () => {
     describe('positive tests', () => {
       test('construct service with global params', () => {
-        const serviceObj = new EdgeFunctionsApiV1(service);
+        const serviceObj = new EdgeFunctionsApiV1(edgeFunctionsApiServiceOptions);
         expect(serviceObj).not.toBeNull();
-        expect(serviceObj.crn).toEqual(service.crn);
-        expect(serviceObj.zoneIdentifier).toEqual(service.zoneIdentifier);
+        expect(serviceObj.crn).toEqual(edgeFunctionsApiServiceOptions.crn);
+        expect(serviceObj.zoneIdentifier).toEqual(edgeFunctionsApiServiceOptions.zoneIdentifier);
       });
     });
   });
+
   describe('listEdgeFunctionsActions', () => {
     describe('positive tests', () => {
-      test('should pass the right params to createRequest', () => {
+      function __listEdgeFunctionsActionsTest() {
         // Construct the params object for operation listEdgeFunctionsActions
         const xCorrelationId = 'testString';
-        const params = {
-          xCorrelationId: xCorrelationId,
+        const listEdgeFunctionsActionsParams = {
+          xCorrelationId,
         };
 
-        const listEdgeFunctionsActionsResult = edgeFunctionsApiService.listEdgeFunctionsActions(
-          params
-        );
+        const listEdgeFunctionsActionsResult = edgeFunctionsApiService.listEdgeFunctionsActions(listEdgeFunctionsActionsParams);
 
         // all methods should return a Promise
         expectToBePromise(listEdgeFunctionsActionsResult);
@@ -147,28 +155,43 @@ describe('EdgeFunctionsApiV1', () => {
         // assert that create request was called
         expect(createRequestMock).toHaveBeenCalledTimes(1);
 
-        const options = getOptions(createRequestMock);
+        const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(options, '/v1/{crn}/workers/scripts', 'GET');
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/workers/scripts', 'GET');
         const expectedAccept = 'application/json';
         const expectedContentType = undefined;
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
         checkUserHeader(createRequestMock, 'X-Correlation-ID', xCorrelationId);
-        expect(options.path['crn']).toEqual(service.crn);
+        expect(mockRequestOptions.path.crn).toEqual(edgeFunctionsApiServiceOptions.crn);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __listEdgeFunctionsActionsTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        edgeFunctionsApiService.enableRetries();
+        __listEdgeFunctionsActionsTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        edgeFunctionsApiService.disableRetries();
+        __listEdgeFunctionsActionsTest();
       });
 
       test('should prioritize user-given headers', () => {
         // parameters
         const userAccept = 'fake/accept';
         const userContentType = 'fake/contentType';
-        const params = {
+        const listEdgeFunctionsActionsParams = {
           headers: {
             Accept: userAccept,
             'Content-Type': userContentType,
           },
         };
 
-        edgeFunctionsApiService.listEdgeFunctionsActions(params);
+        edgeFunctionsApiService.listEdgeFunctionsActions(listEdgeFunctionsActionsParams);
         checkMediaHeaders(createRequestMock, userAccept, userContentType);
       });
 
@@ -179,22 +202,21 @@ describe('EdgeFunctionsApiV1', () => {
       });
     });
   });
+
   describe('updateEdgeFunctionsAction', () => {
     describe('positive tests', () => {
-      test('should pass the right params to createRequest', () => {
+      function __updateEdgeFunctionsActionTest() {
         // Construct the params object for operation updateEdgeFunctionsAction
         const scriptName = 'testString';
         const edgeFunctionsAction = 'testString';
         const xCorrelationId = 'testString';
-        const params = {
-          scriptName: scriptName,
-          edgeFunctionsAction: edgeFunctionsAction,
-          xCorrelationId: xCorrelationId,
+        const updateEdgeFunctionsActionParams = {
+          scriptName,
+          edgeFunctionsAction,
+          xCorrelationId,
         };
 
-        const updateEdgeFunctionsActionResult = edgeFunctionsApiService.updateEdgeFunctionsAction(
-          params
-        );
+        const updateEdgeFunctionsActionResult = edgeFunctionsApiService.updateEdgeFunctionsAction(updateEdgeFunctionsActionParams);
 
         // all methods should return a Promise
         expectToBePromise(updateEdgeFunctionsActionResult);
@@ -202,16 +224,31 @@ describe('EdgeFunctionsApiV1', () => {
         // assert that create request was called
         expect(createRequestMock).toHaveBeenCalledTimes(1);
 
-        const options = getOptions(createRequestMock);
+        const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(options, '/v1/{crn}/workers/scripts/{script_name}', 'PUT');
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/workers/scripts/{script_name}', 'PUT');
         const expectedAccept = 'application/json';
         const expectedContentType = 'application/javascript';
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
         checkUserHeader(createRequestMock, 'X-Correlation-ID', xCorrelationId);
-        expect(options.body).toEqual(edgeFunctionsAction);
-        expect(options.path['crn']).toEqual(service.crn);
-        expect(options.path['script_name']).toEqual(scriptName);
+        expect(mockRequestOptions.body).toEqual(edgeFunctionsAction);
+        expect(mockRequestOptions.path.crn).toEqual(edgeFunctionsApiServiceOptions.crn);
+        expect(mockRequestOptions.path.script_name).toEqual(scriptName);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __updateEdgeFunctionsActionTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        edgeFunctionsApiService.enableRetries();
+        __updateEdgeFunctionsActionTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        edgeFunctionsApiService.disableRetries();
+        __updateEdgeFunctionsActionTest();
       });
 
       test('should prioritize user-given headers', () => {
@@ -219,7 +256,7 @@ describe('EdgeFunctionsApiV1', () => {
         const scriptName = 'testString';
         const userAccept = 'fake/accept';
         const userContentType = 'fake/contentType';
-        const params = {
+        const updateEdgeFunctionsActionParams = {
           scriptName,
           headers: {
             Accept: userAccept,
@@ -227,7 +264,7 @@ describe('EdgeFunctionsApiV1', () => {
           },
         };
 
-        edgeFunctionsApiService.updateEdgeFunctionsAction(params);
+        edgeFunctionsApiService.updateEdgeFunctionsAction(updateEdgeFunctionsActionParams);
         checkMediaHeaders(createRequestMock, userAccept, userContentType);
       });
     });
@@ -244,29 +281,31 @@ describe('EdgeFunctionsApiV1', () => {
         expect(err.message).toMatch(/Missing required parameters/);
       });
 
-      test('should reject promise when required params are not given', done => {
-        const updateEdgeFunctionsActionPromise = edgeFunctionsApiService.updateEdgeFunctionsAction();
-        expectToBePromise(updateEdgeFunctionsActionPromise);
+      test('should reject promise when required params are not given', async () => {
+        let err;
+        try {
+          await edgeFunctionsApiService.updateEdgeFunctionsAction();
+        } catch (e) {
+          err = e;
+        }
 
-        updateEdgeFunctionsActionPromise.catch(err => {
-          expect(err.message).toMatch(/Missing required parameters/);
-          done();
-        });
+        expect(err.message).toMatch(/Missing required parameters/);
       });
     });
   });
+
   describe('getEdgeFunctionsAction', () => {
     describe('positive tests', () => {
-      test('should pass the right params to createRequest', () => {
+      function __getEdgeFunctionsActionTest() {
         // Construct the params object for operation getEdgeFunctionsAction
         const scriptName = 'testString';
         const xCorrelationId = 'testString';
-        const params = {
-          scriptName: scriptName,
-          xCorrelationId: xCorrelationId,
+        const getEdgeFunctionsActionParams = {
+          scriptName,
+          xCorrelationId,
         };
 
-        const getEdgeFunctionsActionResult = edgeFunctionsApiService.getEdgeFunctionsAction(params);
+        const getEdgeFunctionsActionResult = edgeFunctionsApiService.getEdgeFunctionsAction(getEdgeFunctionsActionParams);
 
         // all methods should return a Promise
         expectToBePromise(getEdgeFunctionsActionResult);
@@ -274,16 +313,31 @@ describe('EdgeFunctionsApiV1', () => {
         // assert that create request was called
         expect(createRequestMock).toHaveBeenCalledTimes(1);
 
-        const options = getOptions(createRequestMock);
+        const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(options, '/v1/{crn}/workers/scripts/{script_name}', 'GET');
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/workers/scripts/{script_name}', 'GET');
         const expectedAccept = 'application/javascript';
         const expectedContentType = undefined;
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
         checkUserHeader(createRequestMock, 'X-Correlation-ID', xCorrelationId);
-        expect(options.path['crn']).toEqual(service.crn);
-        expect(options.path['script_name']).toEqual(scriptName);
-        expect(options.responseType).toBe('stream');
+        expect(mockRequestOptions.path.crn).toEqual(edgeFunctionsApiServiceOptions.crn);
+        expect(mockRequestOptions.path.script_name).toEqual(scriptName);
+        expect(mockRequestOptions.responseType).toBe('stream');
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __getEdgeFunctionsActionTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        edgeFunctionsApiService.enableRetries();
+        __getEdgeFunctionsActionTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        edgeFunctionsApiService.disableRetries();
+        __getEdgeFunctionsActionTest();
       });
 
       test('should prioritize user-given headers', () => {
@@ -291,7 +345,7 @@ describe('EdgeFunctionsApiV1', () => {
         const scriptName = 'testString';
         const userAccept = 'fake/accept';
         const userContentType = 'fake/contentType';
-        const params = {
+        const getEdgeFunctionsActionParams = {
           scriptName,
           headers: {
             Accept: userAccept,
@@ -299,7 +353,7 @@ describe('EdgeFunctionsApiV1', () => {
           },
         };
 
-        edgeFunctionsApiService.getEdgeFunctionsAction(params);
+        edgeFunctionsApiService.getEdgeFunctionsAction(getEdgeFunctionsActionParams);
         checkMediaHeaders(createRequestMock, userAccept, userContentType);
       });
     });
@@ -312,34 +366,35 @@ describe('EdgeFunctionsApiV1', () => {
         } catch (e) {
           err = e;
         }
+
         expect(err.message).toMatch(/Missing required parameters/);
       });
 
-      test('should reject promise when required params are not given', done => {
-        const getEdgeFunctionsActionPromise = edgeFunctionsApiService.getEdgeFunctionsAction();
-        expectToBePromise(getEdgeFunctionsActionPromise);
+      test('should reject promise when required params are not given', async () => {
+        let err;
+        try {
+          await edgeFunctionsApiService.getEdgeFunctionsAction();
+        } catch (e) {
+          err = e;
+        }
 
-        getEdgeFunctionsActionPromise.catch(err => {
-          expect(err.message).toMatch(/Missing required parameters/);
-          done();
-        });
+        expect(err.message).toMatch(/Missing required parameters/);
       });
     });
   });
+
   describe('deleteEdgeFunctionsAction', () => {
     describe('positive tests', () => {
-      test('should pass the right params to createRequest', () => {
+      function __deleteEdgeFunctionsActionTest() {
         // Construct the params object for operation deleteEdgeFunctionsAction
         const scriptName = 'testString';
         const xCorrelationId = 'testString';
-        const params = {
-          scriptName: scriptName,
-          xCorrelationId: xCorrelationId,
+        const deleteEdgeFunctionsActionParams = {
+          scriptName,
+          xCorrelationId,
         };
 
-        const deleteEdgeFunctionsActionResult = edgeFunctionsApiService.deleteEdgeFunctionsAction(
-          params
-        );
+        const deleteEdgeFunctionsActionResult = edgeFunctionsApiService.deleteEdgeFunctionsAction(deleteEdgeFunctionsActionParams);
 
         // all methods should return a Promise
         expectToBePromise(deleteEdgeFunctionsActionResult);
@@ -347,15 +402,30 @@ describe('EdgeFunctionsApiV1', () => {
         // assert that create request was called
         expect(createRequestMock).toHaveBeenCalledTimes(1);
 
-        const options = getOptions(createRequestMock);
+        const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(options, '/v1/{crn}/workers/scripts/{script_name}', 'DELETE');
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/workers/scripts/{script_name}', 'DELETE');
         const expectedAccept = 'application/json';
         const expectedContentType = undefined;
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
         checkUserHeader(createRequestMock, 'X-Correlation-ID', xCorrelationId);
-        expect(options.path['crn']).toEqual(service.crn);
-        expect(options.path['script_name']).toEqual(scriptName);
+        expect(mockRequestOptions.path.crn).toEqual(edgeFunctionsApiServiceOptions.crn);
+        expect(mockRequestOptions.path.script_name).toEqual(scriptName);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __deleteEdgeFunctionsActionTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        edgeFunctionsApiService.enableRetries();
+        __deleteEdgeFunctionsActionTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        edgeFunctionsApiService.disableRetries();
+        __deleteEdgeFunctionsActionTest();
       });
 
       test('should prioritize user-given headers', () => {
@@ -363,7 +433,7 @@ describe('EdgeFunctionsApiV1', () => {
         const scriptName = 'testString';
         const userAccept = 'fake/accept';
         const userContentType = 'fake/contentType';
-        const params = {
+        const deleteEdgeFunctionsActionParams = {
           scriptName,
           headers: {
             Accept: userAccept,
@@ -371,7 +441,7 @@ describe('EdgeFunctionsApiV1', () => {
           },
         };
 
-        edgeFunctionsApiService.deleteEdgeFunctionsAction(params);
+        edgeFunctionsApiService.deleteEdgeFunctionsAction(deleteEdgeFunctionsActionParams);
         checkMediaHeaders(createRequestMock, userAccept, userContentType);
       });
     });
@@ -388,33 +458,33 @@ describe('EdgeFunctionsApiV1', () => {
         expect(err.message).toMatch(/Missing required parameters/);
       });
 
-      test('should reject promise when required params are not given', done => {
-        const deleteEdgeFunctionsActionPromise = edgeFunctionsApiService.deleteEdgeFunctionsAction();
-        expectToBePromise(deleteEdgeFunctionsActionPromise);
+      test('should reject promise when required params are not given', async () => {
+        let err;
+        try {
+          await edgeFunctionsApiService.deleteEdgeFunctionsAction();
+        } catch (e) {
+          err = e;
+        }
 
-        deleteEdgeFunctionsActionPromise.catch(err => {
-          expect(err.message).toMatch(/Missing required parameters/);
-          done();
-        });
+        expect(err.message).toMatch(/Missing required parameters/);
       });
     });
   });
+
   describe('createEdgeFunctionsTrigger', () => {
     describe('positive tests', () => {
-      test('should pass the right params to createRequest', () => {
+      function __createEdgeFunctionsTriggerTest() {
         // Construct the params object for operation createEdgeFunctionsTrigger
         const pattern = 'example.net/*';
         const script = 'this-is_my_script-01';
         const xCorrelationId = 'testString';
-        const params = {
-          pattern: pattern,
-          script: script,
-          xCorrelationId: xCorrelationId,
+        const createEdgeFunctionsTriggerParams = {
+          pattern,
+          script,
+          xCorrelationId,
         };
 
-        const createEdgeFunctionsTriggerResult = edgeFunctionsApiService.createEdgeFunctionsTrigger(
-          params
-        );
+        const createEdgeFunctionsTriggerResult = edgeFunctionsApiService.createEdgeFunctionsTrigger(createEdgeFunctionsTriggerParams);
 
         // all methods should return a Promise
         expectToBePromise(createEdgeFunctionsTriggerResult);
@@ -422,31 +492,46 @@ describe('EdgeFunctionsApiV1', () => {
         // assert that create request was called
         expect(createRequestMock).toHaveBeenCalledTimes(1);
 
-        const options = getOptions(createRequestMock);
+        const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(options, '/v1/{crn}/zones/{zone_identifier}/workers/routes', 'POST');
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_identifier}/workers/routes', 'POST');
         const expectedAccept = 'application/json';
         const expectedContentType = 'application/json';
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
         checkUserHeader(createRequestMock, 'X-Correlation-ID', xCorrelationId);
-        expect(options.body['pattern']).toEqual(pattern);
-        expect(options.body['script']).toEqual(script);
-        expect(options.path['crn']).toEqual(service.crn);
-        expect(options.path['zone_identifier']).toEqual(service.zoneIdentifier);
+        expect(mockRequestOptions.body.pattern).toEqual(pattern);
+        expect(mockRequestOptions.body.script).toEqual(script);
+        expect(mockRequestOptions.path.crn).toEqual(edgeFunctionsApiServiceOptions.crn);
+        expect(mockRequestOptions.path.zone_identifier).toEqual(edgeFunctionsApiServiceOptions.zoneIdentifier);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __createEdgeFunctionsTriggerTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        edgeFunctionsApiService.enableRetries();
+        __createEdgeFunctionsTriggerTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        edgeFunctionsApiService.disableRetries();
+        __createEdgeFunctionsTriggerTest();
       });
 
       test('should prioritize user-given headers', () => {
         // parameters
         const userAccept = 'fake/accept';
         const userContentType = 'fake/contentType';
-        const params = {
+        const createEdgeFunctionsTriggerParams = {
           headers: {
             Accept: userAccept,
             'Content-Type': userContentType,
           },
         };
 
-        edgeFunctionsApiService.createEdgeFunctionsTrigger(params);
+        edgeFunctionsApiService.createEdgeFunctionsTrigger(createEdgeFunctionsTriggerParams);
         checkMediaHeaders(createRequestMock, userAccept, userContentType);
       });
 
@@ -457,18 +542,17 @@ describe('EdgeFunctionsApiV1', () => {
       });
     });
   });
+
   describe('listEdgeFunctionsTriggers', () => {
     describe('positive tests', () => {
-      test('should pass the right params to createRequest', () => {
+      function __listEdgeFunctionsTriggersTest() {
         // Construct the params object for operation listEdgeFunctionsTriggers
         const xCorrelationId = 'testString';
-        const params = {
-          xCorrelationId: xCorrelationId,
+        const listEdgeFunctionsTriggersParams = {
+          xCorrelationId,
         };
 
-        const listEdgeFunctionsTriggersResult = edgeFunctionsApiService.listEdgeFunctionsTriggers(
-          params
-        );
+        const listEdgeFunctionsTriggersResult = edgeFunctionsApiService.listEdgeFunctionsTriggers(listEdgeFunctionsTriggersParams);
 
         // all methods should return a Promise
         expectToBePromise(listEdgeFunctionsTriggersResult);
@@ -476,29 +560,44 @@ describe('EdgeFunctionsApiV1', () => {
         // assert that create request was called
         expect(createRequestMock).toHaveBeenCalledTimes(1);
 
-        const options = getOptions(createRequestMock);
+        const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(options, '/v1/{crn}/zones/{zone_identifier}/workers/routes', 'GET');
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_identifier}/workers/routes', 'GET');
         const expectedAccept = 'application/json';
         const expectedContentType = undefined;
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
         checkUserHeader(createRequestMock, 'X-Correlation-ID', xCorrelationId);
-        expect(options.path['crn']).toEqual(service.crn);
-        expect(options.path['zone_identifier']).toEqual(service.zoneIdentifier);
+        expect(mockRequestOptions.path.crn).toEqual(edgeFunctionsApiServiceOptions.crn);
+        expect(mockRequestOptions.path.zone_identifier).toEqual(edgeFunctionsApiServiceOptions.zoneIdentifier);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __listEdgeFunctionsTriggersTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        edgeFunctionsApiService.enableRetries();
+        __listEdgeFunctionsTriggersTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        edgeFunctionsApiService.disableRetries();
+        __listEdgeFunctionsTriggersTest();
       });
 
       test('should prioritize user-given headers', () => {
         // parameters
         const userAccept = 'fake/accept';
         const userContentType = 'fake/contentType';
-        const params = {
+        const listEdgeFunctionsTriggersParams = {
           headers: {
             Accept: userAccept,
             'Content-Type': userContentType,
           },
         };
 
-        edgeFunctionsApiService.listEdgeFunctionsTriggers(params);
+        edgeFunctionsApiService.listEdgeFunctionsTriggers(listEdgeFunctionsTriggersParams);
         checkMediaHeaders(createRequestMock, userAccept, userContentType);
       });
 
@@ -509,20 +608,19 @@ describe('EdgeFunctionsApiV1', () => {
       });
     });
   });
+
   describe('getEdgeFunctionsTrigger', () => {
     describe('positive tests', () => {
-      test('should pass the right params to createRequest', () => {
+      function __getEdgeFunctionsTriggerTest() {
         // Construct the params object for operation getEdgeFunctionsTrigger
         const routeId = 'testString';
         const xCorrelationId = 'testString';
-        const params = {
-          routeId: routeId,
-          xCorrelationId: xCorrelationId,
+        const getEdgeFunctionsTriggerParams = {
+          routeId,
+          xCorrelationId,
         };
 
-        const getEdgeFunctionsTriggerResult = edgeFunctionsApiService.getEdgeFunctionsTrigger(
-          params
-        );
+        const getEdgeFunctionsTriggerResult = edgeFunctionsApiService.getEdgeFunctionsTrigger(getEdgeFunctionsTriggerParams);
 
         // all methods should return a Promise
         expectToBePromise(getEdgeFunctionsTriggerResult);
@@ -530,20 +628,31 @@ describe('EdgeFunctionsApiV1', () => {
         // assert that create request was called
         expect(createRequestMock).toHaveBeenCalledTimes(1);
 
-        const options = getOptions(createRequestMock);
+        const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          options,
-          '/v1/{crn}/zones/{zone_identifier}/workers/routes/{route_id}',
-          'GET'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_identifier}/workers/routes/{route_id}', 'GET');
         const expectedAccept = 'application/json';
         const expectedContentType = undefined;
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
         checkUserHeader(createRequestMock, 'X-Correlation-ID', xCorrelationId);
-        expect(options.path['crn']).toEqual(service.crn);
-        expect(options.path['zone_identifier']).toEqual(service.zoneIdentifier);
-        expect(options.path['route_id']).toEqual(routeId);
+        expect(mockRequestOptions.path.crn).toEqual(edgeFunctionsApiServiceOptions.crn);
+        expect(mockRequestOptions.path.zone_identifier).toEqual(edgeFunctionsApiServiceOptions.zoneIdentifier);
+        expect(mockRequestOptions.path.route_id).toEqual(routeId);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __getEdgeFunctionsTriggerTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        edgeFunctionsApiService.enableRetries();
+        __getEdgeFunctionsTriggerTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        edgeFunctionsApiService.disableRetries();
+        __getEdgeFunctionsTriggerTest();
       });
 
       test('should prioritize user-given headers', () => {
@@ -551,7 +660,7 @@ describe('EdgeFunctionsApiV1', () => {
         const routeId = 'testString';
         const userAccept = 'fake/accept';
         const userContentType = 'fake/contentType';
-        const params = {
+        const getEdgeFunctionsTriggerParams = {
           routeId,
           headers: {
             Accept: userAccept,
@@ -559,7 +668,7 @@ describe('EdgeFunctionsApiV1', () => {
           },
         };
 
-        edgeFunctionsApiService.getEdgeFunctionsTrigger(params);
+        edgeFunctionsApiService.getEdgeFunctionsTrigger(getEdgeFunctionsTriggerParams);
         checkMediaHeaders(createRequestMock, userAccept, userContentType);
       });
     });
@@ -576,35 +685,35 @@ describe('EdgeFunctionsApiV1', () => {
         expect(err.message).toMatch(/Missing required parameters/);
       });
 
-      test('should reject promise when required params are not given', done => {
-        const getEdgeFunctionsTriggerPromise = edgeFunctionsApiService.getEdgeFunctionsTrigger();
-        expectToBePromise(getEdgeFunctionsTriggerPromise);
+      test('should reject promise when required params are not given', async () => {
+        let err;
+        try {
+          await edgeFunctionsApiService.getEdgeFunctionsTrigger();
+        } catch (e) {
+          err = e;
+        }
 
-        getEdgeFunctionsTriggerPromise.catch(err => {
-          expect(err.message).toMatch(/Missing required parameters/);
-          done();
-        });
+        expect(err.message).toMatch(/Missing required parameters/);
       });
     });
   });
+
   describe('updateEdgeFunctionsTrigger', () => {
     describe('positive tests', () => {
-      test('should pass the right params to createRequest', () => {
+      function __updateEdgeFunctionsTriggerTest() {
         // Construct the params object for operation updateEdgeFunctionsTrigger
         const routeId = 'testString';
         const pattern = 'example.net/*';
         const script = 'this-is_my_script-01';
         const xCorrelationId = 'testString';
-        const params = {
-          routeId: routeId,
-          pattern: pattern,
-          script: script,
-          xCorrelationId: xCorrelationId,
+        const updateEdgeFunctionsTriggerParams = {
+          routeId,
+          pattern,
+          script,
+          xCorrelationId,
         };
 
-        const updateEdgeFunctionsTriggerResult = edgeFunctionsApiService.updateEdgeFunctionsTrigger(
-          params
-        );
+        const updateEdgeFunctionsTriggerResult = edgeFunctionsApiService.updateEdgeFunctionsTrigger(updateEdgeFunctionsTriggerParams);
 
         // all methods should return a Promise
         expectToBePromise(updateEdgeFunctionsTriggerResult);
@@ -612,22 +721,33 @@ describe('EdgeFunctionsApiV1', () => {
         // assert that create request was called
         expect(createRequestMock).toHaveBeenCalledTimes(1);
 
-        const options = getOptions(createRequestMock);
+        const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          options,
-          '/v1/{crn}/zones/{zone_identifier}/workers/routes/{route_id}',
-          'PUT'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_identifier}/workers/routes/{route_id}', 'PUT');
         const expectedAccept = 'application/json';
         const expectedContentType = 'application/json';
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
         checkUserHeader(createRequestMock, 'X-Correlation-ID', xCorrelationId);
-        expect(options.body['pattern']).toEqual(pattern);
-        expect(options.body['script']).toEqual(script);
-        expect(options.path['crn']).toEqual(service.crn);
-        expect(options.path['zone_identifier']).toEqual(service.zoneIdentifier);
-        expect(options.path['route_id']).toEqual(routeId);
+        expect(mockRequestOptions.body.pattern).toEqual(pattern);
+        expect(mockRequestOptions.body.script).toEqual(script);
+        expect(mockRequestOptions.path.crn).toEqual(edgeFunctionsApiServiceOptions.crn);
+        expect(mockRequestOptions.path.zone_identifier).toEqual(edgeFunctionsApiServiceOptions.zoneIdentifier);
+        expect(mockRequestOptions.path.route_id).toEqual(routeId);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __updateEdgeFunctionsTriggerTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        edgeFunctionsApiService.enableRetries();
+        __updateEdgeFunctionsTriggerTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        edgeFunctionsApiService.disableRetries();
+        __updateEdgeFunctionsTriggerTest();
       });
 
       test('should prioritize user-given headers', () => {
@@ -635,7 +755,7 @@ describe('EdgeFunctionsApiV1', () => {
         const routeId = 'testString';
         const userAccept = 'fake/accept';
         const userContentType = 'fake/contentType';
-        const params = {
+        const updateEdgeFunctionsTriggerParams = {
           routeId,
           headers: {
             Accept: userAccept,
@@ -643,7 +763,7 @@ describe('EdgeFunctionsApiV1', () => {
           },
         };
 
-        edgeFunctionsApiService.updateEdgeFunctionsTrigger(params);
+        edgeFunctionsApiService.updateEdgeFunctionsTrigger(updateEdgeFunctionsTriggerParams);
         checkMediaHeaders(createRequestMock, userAccept, userContentType);
       });
     });
@@ -660,31 +780,31 @@ describe('EdgeFunctionsApiV1', () => {
         expect(err.message).toMatch(/Missing required parameters/);
       });
 
-      test('should reject promise when required params are not given', done => {
-        const updateEdgeFunctionsTriggerPromise = edgeFunctionsApiService.updateEdgeFunctionsTrigger();
-        expectToBePromise(updateEdgeFunctionsTriggerPromise);
+      test('should reject promise when required params are not given', async () => {
+        let err;
+        try {
+          await edgeFunctionsApiService.updateEdgeFunctionsTrigger();
+        } catch (e) {
+          err = e;
+        }
 
-        updateEdgeFunctionsTriggerPromise.catch(err => {
-          expect(err.message).toMatch(/Missing required parameters/);
-          done();
-        });
+        expect(err.message).toMatch(/Missing required parameters/);
       });
     });
   });
+
   describe('deleteEdgeFunctionsTrigger', () => {
     describe('positive tests', () => {
-      test('should pass the right params to createRequest', () => {
+      function __deleteEdgeFunctionsTriggerTest() {
         // Construct the params object for operation deleteEdgeFunctionsTrigger
         const routeId = 'testString';
         const xCorrelationId = 'testString';
-        const params = {
-          routeId: routeId,
-          xCorrelationId: xCorrelationId,
+        const deleteEdgeFunctionsTriggerParams = {
+          routeId,
+          xCorrelationId,
         };
 
-        const deleteEdgeFunctionsTriggerResult = edgeFunctionsApiService.deleteEdgeFunctionsTrigger(
-          params
-        );
+        const deleteEdgeFunctionsTriggerResult = edgeFunctionsApiService.deleteEdgeFunctionsTrigger(deleteEdgeFunctionsTriggerParams);
 
         // all methods should return a Promise
         expectToBePromise(deleteEdgeFunctionsTriggerResult);
@@ -692,20 +812,31 @@ describe('EdgeFunctionsApiV1', () => {
         // assert that create request was called
         expect(createRequestMock).toHaveBeenCalledTimes(1);
 
-        const options = getOptions(createRequestMock);
+        const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          options,
-          '/v1/{crn}/zones/{zone_identifier}/workers/routes/{route_id}',
-          'DELETE'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_identifier}/workers/routes/{route_id}', 'DELETE');
         const expectedAccept = 'application/json';
         const expectedContentType = undefined;
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
         checkUserHeader(createRequestMock, 'X-Correlation-ID', xCorrelationId);
-        expect(options.path['crn']).toEqual(service.crn);
-        expect(options.path['zone_identifier']).toEqual(service.zoneIdentifier);
-        expect(options.path['route_id']).toEqual(routeId);
+        expect(mockRequestOptions.path.crn).toEqual(edgeFunctionsApiServiceOptions.crn);
+        expect(mockRequestOptions.path.zone_identifier).toEqual(edgeFunctionsApiServiceOptions.zoneIdentifier);
+        expect(mockRequestOptions.path.route_id).toEqual(routeId);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __deleteEdgeFunctionsTriggerTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        edgeFunctionsApiService.enableRetries();
+        __deleteEdgeFunctionsTriggerTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        edgeFunctionsApiService.disableRetries();
+        __deleteEdgeFunctionsTriggerTest();
       });
 
       test('should prioritize user-given headers', () => {
@@ -713,7 +844,7 @@ describe('EdgeFunctionsApiV1', () => {
         const routeId = 'testString';
         const userAccept = 'fake/accept';
         const userContentType = 'fake/contentType';
-        const params = {
+        const deleteEdgeFunctionsTriggerParams = {
           routeId,
           headers: {
             Accept: userAccept,
@@ -721,7 +852,7 @@ describe('EdgeFunctionsApiV1', () => {
           },
         };
 
-        edgeFunctionsApiService.deleteEdgeFunctionsTrigger(params);
+        edgeFunctionsApiService.deleteEdgeFunctionsTrigger(deleteEdgeFunctionsTriggerParams);
         checkMediaHeaders(createRequestMock, userAccept, userContentType);
       });
     });
@@ -738,14 +869,15 @@ describe('EdgeFunctionsApiV1', () => {
         expect(err.message).toMatch(/Missing required parameters/);
       });
 
-      test('should reject promise when required params are not given', done => {
-        const deleteEdgeFunctionsTriggerPromise = edgeFunctionsApiService.deleteEdgeFunctionsTrigger();
-        expectToBePromise(deleteEdgeFunctionsTriggerPromise);
+      test('should reject promise when required params are not given', async () => {
+        let err;
+        try {
+          await edgeFunctionsApiService.deleteEdgeFunctionsTrigger();
+        } catch (e) {
+          err = e;
+        }
 
-        deleteEdgeFunctionsTriggerPromise.catch(err => {
-          expect(err.message).toMatch(/Missing required parameters/);
-          done();
-        });
+        expect(err.message).toMatch(/Missing required parameters/);
       });
     });
   });

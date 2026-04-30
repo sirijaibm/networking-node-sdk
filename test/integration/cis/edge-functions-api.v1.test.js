@@ -261,4 +261,206 @@ describe('EdgeFunctionsApiV1', () => {
       }
     });
   });
+
+test('should successfully list edge functions actions', async done => {
+  try {
+    const response = await edgeFunctionsApiV1.listEdgeFunctionsActions();
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+    expect(result).toBeDefined();
+    expect(result.result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+      expect(result.success).toBeTruthy();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully update edge functions action', async done => {
+  try {
+    const scriptName = 'test-script';
+    const edgeFunctionsAction = 'addEventListener("fetch", event => { event.respondWith(new Response("Hello World")); });';
+    const params = {
+      scriptName: scriptName,
+      edgeFunctionsAction: edgeFunctionsAction,
+    };
+    const response = await edgeFunctionsApiV1.updateEdgeFunctionsAction(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+    expect(result).toBeDefined();
+    expect(result.result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+      expect(result.success).toBeTruthy();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully get edge functions action', async done => {
+  try {
+    const params = {
+      scriptName: 'test-script',
+    };
+    const response = await edgeFunctionsApiV1.getEdgeFunctionsAction(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+    expect(result).toBeDefined();
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully delete edge functions action', async done => {
+  try {
+    const params = {
+      scriptName: 'test-script',
+    };
+    const response = await edgeFunctionsApiV1.deleteEdgeFunctionsAction(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+    expect(result).toBeDefined();
+    expect(result.result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully create edge functions trigger', async done => {
+  try {
+    const pattern = 'example.com/*';
+    const script = 'test-script';
+    const params = {
+      pattern: pattern,
+      script: script,
+    };
+    const response = await edgeFunctionsApiV1.createEdgeFunctionsTrigger(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(201);
+
+    const { result } = response || {};
+    expect(result).toBeDefined();
+    expect(result.result).toBeDefined();
+
+    triggerIdentifier = result.result.id;
+    expect(triggerIdentifier).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.success).toBeTruthy();
+      expect(result.result.id).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully list edge functions triggers', async done => {
+  try {
+    const response = await edgeFunctionsApiV1.listEdgeFunctionsTriggers();
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result.length).toBeGreaterThanOrEqual(1);
+      expect(result.result).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully get edge functions trigger', async done => {
+  try {
+    const params = {
+      routeId: triggerIdentifier,
+    };
+    const response = await edgeFunctionsApiV1.getEdgeFunctionsTrigger(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully update edge functions trigger', async done => {
+  try {
+    const pattern = 'example.com/updated/*';
+    const script = 'test-script';
+    const params = {
+      routeId: triggerIdentifier,
+      pattern: pattern,
+      script: script,
+    };
+    const response = await edgeFunctionsApiV1.updateEdgeFunctionsTrigger(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+    expect(result).toBeDefined();
+    expect(result.result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.success).toBeTruthy();
+      expect(result.result.id).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully delete edge functions trigger', async done => {
+  try {
+    const params = {
+      routeId: triggerIdentifier,
+    };
+    const response = await edgeFunctionsApiV1.deleteEdgeFunctionsTrigger(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
 });

@@ -2077,4 +2077,17 @@ describe.skip('Zones Settings', () => {
     });
   });
   });
+
+test('successfully calls getSecurityLevel', async () => {
+    const response = await zoneInstance.getSecurityLevel();
+    expect(response.status).toEqual(200);
+  });
+
+  test('successfully calls updateSecurityLevel', async () => {
+    const params = {
+      value: 'medium',
+    };
+    const response = await zoneInstance.updateSecurityLevel(params);
+    expect(response.status).toEqual(200);
+  });
 });

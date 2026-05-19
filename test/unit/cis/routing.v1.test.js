@@ -1,5 +1,5 @@
 /**
- * (C) Copyright IBM Corp. 2021.
+ * (C) Copyright IBM Corp. 2026.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,13 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-'use strict';
 
 // need to import the whole package to mock getAuthenticatorFromEnvironment
-const core = require('ibm-cloud-sdk-core');
-const { NoAuthAuthenticator, unitTestUtils } = core;
+const sdkCorePackage = require('ibm-cloud-sdk-core');
 
-const RoutingV1 = require('../../../dist/cis/routing/v1');
+const { NoAuthAuthenticator } = sdkCorePackage;
+const RoutingV1 = require('../../dist/routing/v1');
 
 const {
   getOptions,
@@ -29,39 +28,47 @@ const {
   checkForSuccessfulExecution,
 } = require('@ibm-cloud/sdk-test-utilities');
 
-const service = {
+const routingServiceOptions = {
   authenticator: new NoAuthAuthenticator(),
   url: 'https://api.cis.cloud.ibm.com',
   crn: 'testString',
   zoneIdentifier: 'testString',
 };
 
-const routingService = new RoutingV1(service);
+const routingService = new RoutingV1(routingServiceOptions);
 
-// dont actually create a request
-const createRequestMock = jest.spyOn(routingService, 'createRequest');
-createRequestMock.mockImplementation(() => Promise.resolve());
+let createRequestMock = null;
+function mock_createRequest() {
+  if (!createRequestMock) {
+    createRequestMock = jest.spyOn(routingService, 'createRequest');
+    createRequestMock.mockImplementation(() => Promise.resolve());
+  }
+}
 
 // dont actually construct an authenticator
-const getAuthenticatorMock = jest.spyOn(core, 'getAuthenticatorFromEnvironment');
+const getAuthenticatorMock = jest.spyOn(sdkCorePackage, 'getAuthenticatorFromEnvironment');
 getAuthenticatorMock.mockImplementation(() => new NoAuthAuthenticator());
-
-afterEach(() => {
-  createRequestMock.mockClear();
-  getAuthenticatorMock.mockClear();
-});
 
 // used for the service construction tests
 let requiredGlobals;
-beforeEach(() => {
-  // these are changed when passed into the factory/constructor, so re-init
-  requiredGlobals = {
-    crn: 'testString',
-    zoneIdentifier: 'testString',
-  };
-});
 
 describe('RoutingV1', () => {
+  beforeEach(() => {
+    mock_createRequest();
+    // these are changed when passed into the factory/constructor, so re-init
+    requiredGlobals = {
+      crn: 'testString',
+      zoneIdentifier: 'testString',
+    };
+  });
+
+  afterEach(() => {
+    if (createRequestMock) {
+      createRequestMock.mockClear();
+    }
+    getAuthenticatorMock.mockClear();
+  });
+
   describe('the newInstance method', () => {
     test('should use defaults when options not provided', () => {
       const testInstance = RoutingV1.newInstance(requiredGlobals);
@@ -91,6 +98,7 @@ describe('RoutingV1', () => {
       expect(testInstance).toBeInstanceOf(RoutingV1);
     });
   });
+
   describe('the constructor', () => {
     test('use user-given service url', () => {
       let options = {
@@ -117,23 +125,25 @@ describe('RoutingV1', () => {
       expect(testInstance.baseOptions.serviceUrl).toBe(RoutingV1.DEFAULT_SERVICE_URL);
     });
   });
+
   describe('service-level tests', () => {
     describe('positive tests', () => {
       test('construct service with global params', () => {
-        const serviceObj = new RoutingV1(service);
+        const serviceObj = new RoutingV1(routingServiceOptions);
         expect(serviceObj).not.toBeNull();
-        expect(serviceObj.crn).toEqual(service.crn);
-        expect(serviceObj.zoneIdentifier).toEqual(service.zoneIdentifier);
+        expect(serviceObj.crn).toEqual(routingServiceOptions.crn);
+        expect(serviceObj.zoneIdentifier).toEqual(routingServiceOptions.zoneIdentifier);
       });
     });
   });
+
   describe('getSmartRouting', () => {
     describe('positive tests', () => {
-      test('should pass the right params to createRequest', () => {
+      function __getSmartRoutingTest() {
         // Construct the params object for operation getSmartRouting
-        const params = {};
+        const getSmartRoutingParams = {};
 
-        const getSmartRoutingResult = routingService.getSmartRouting(params);
+        const getSmartRoutingResult = routingService.getSmartRouting(getSmartRoutingParams);
 
         // all methods should return a Promise
         expectToBePromise(getSmartRoutingResult);
@@ -141,32 +151,43 @@ describe('RoutingV1', () => {
         // assert that create request was called
         expect(createRequestMock).toHaveBeenCalledTimes(1);
 
-        const options = getOptions(createRequestMock);
+        const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          options,
-          '/v1/{crn}/zones/{zone_identifier}/routing/smart_routing',
-          'GET'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_identifier}/routing/smart_routing', 'GET');
         const expectedAccept = 'application/json';
         const expectedContentType = undefined;
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
-        expect(options.path['crn']).toEqual(service.crn);
-        expect(options.path['zone_identifier']).toEqual(service.zoneIdentifier);
+        expect(mockRequestOptions.path.crn).toEqual(routingServiceOptions.crn);
+        expect(mockRequestOptions.path.zone_identifier).toEqual(routingServiceOptions.zoneIdentifier);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __getSmartRoutingTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        routingService.enableRetries();
+        __getSmartRoutingTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        routingService.disableRetries();
+        __getSmartRoutingTest();
       });
 
       test('should prioritize user-given headers', () => {
         // parameters
         const userAccept = 'fake/accept';
         const userContentType = 'fake/contentType';
-        const params = {
+        const getSmartRoutingParams = {
           headers: {
             Accept: userAccept,
             'Content-Type': userContentType,
           },
         };
 
-        routingService.getSmartRouting(params);
+        routingService.getSmartRouting(getSmartRoutingParams);
         checkMediaHeaders(createRequestMock, userAccept, userContentType);
       });
 
@@ -177,16 +198,17 @@ describe('RoutingV1', () => {
       });
     });
   });
+
   describe('updateSmartRouting', () => {
     describe('positive tests', () => {
-      test('should pass the right params to createRequest', () => {
+      function __updateSmartRoutingTest() {
         // Construct the params object for operation updateSmartRouting
         const value = 'off';
-        const params = {
-          value: value,
+        const updateSmartRoutingParams = {
+          value,
         };
 
-        const updateSmartRoutingResult = routingService.updateSmartRouting(params);
+        const updateSmartRoutingResult = routingService.updateSmartRouting(updateSmartRoutingParams);
 
         // all methods should return a Promise
         expectToBePromise(updateSmartRoutingResult);
@@ -194,39 +216,306 @@ describe('RoutingV1', () => {
         // assert that create request was called
         expect(createRequestMock).toHaveBeenCalledTimes(1);
 
-        const options = getOptions(createRequestMock);
+        const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          options,
-          '/v1/{crn}/zones/{zone_identifier}/routing/smart_routing',
-          'PATCH'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_identifier}/routing/smart_routing', 'PATCH');
         const expectedAccept = 'application/json';
         const expectedContentType = 'application/json';
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
-        expect(options.body['value']).toEqual(value);
-        expect(options.path['crn']).toEqual(service.crn);
-        expect(options.path['zone_identifier']).toEqual(service.zoneIdentifier);
+        expect(mockRequestOptions.body.value).toEqual(value);
+        expect(mockRequestOptions.path.crn).toEqual(routingServiceOptions.crn);
+        expect(mockRequestOptions.path.zone_identifier).toEqual(routingServiceOptions.zoneIdentifier);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __updateSmartRoutingTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        routingService.enableRetries();
+        __updateSmartRoutingTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        routingService.disableRetries();
+        __updateSmartRoutingTest();
       });
 
       test('should prioritize user-given headers', () => {
         // parameters
         const userAccept = 'fake/accept';
         const userContentType = 'fake/contentType';
-        const params = {
+        const updateSmartRoutingParams = {
           headers: {
             Accept: userAccept,
             'Content-Type': userContentType,
           },
         };
 
-        routingService.updateSmartRouting(params);
+        routingService.updateSmartRouting(updateSmartRoutingParams);
         checkMediaHeaders(createRequestMock, userAccept, userContentType);
       });
 
       test('should not have any problems when no parameters are passed in', () => {
         // invoke the method with no parameters
         routingService.updateSmartRouting({});
+        checkForSuccessfulExecution(createRequestMock);
+      });
+    });
+  });
+
+  describe('getRoutingTieredCaching', () => {
+    describe('positive tests', () => {
+      function __getRoutingTieredCachingTest() {
+        // Construct the params object for operation getRoutingTieredCaching
+        const getRoutingTieredCachingParams = {};
+
+        const getRoutingTieredCachingResult = routingService.getRoutingTieredCaching(getRoutingTieredCachingParams);
+
+        // all methods should return a Promise
+        expectToBePromise(getRoutingTieredCachingResult);
+
+        // assert that create request was called
+        expect(createRequestMock).toHaveBeenCalledTimes(1);
+
+        const mockRequestOptions = getOptions(createRequestMock);
+
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_identifier}/routing/tiered_caching', 'GET');
+        const expectedAccept = 'application/json';
+        const expectedContentType = undefined;
+        checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
+        expect(mockRequestOptions.path.crn).toEqual(routingServiceOptions.crn);
+        expect(mockRequestOptions.path.zone_identifier).toEqual(routingServiceOptions.zoneIdentifier);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __getRoutingTieredCachingTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        routingService.enableRetries();
+        __getRoutingTieredCachingTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        routingService.disableRetries();
+        __getRoutingTieredCachingTest();
+      });
+
+      test('should prioritize user-given headers', () => {
+        // parameters
+        const userAccept = 'fake/accept';
+        const userContentType = 'fake/contentType';
+        const getRoutingTieredCachingParams = {
+          headers: {
+            Accept: userAccept,
+            'Content-Type': userContentType,
+          },
+        };
+
+        routingService.getRoutingTieredCaching(getRoutingTieredCachingParams);
+        checkMediaHeaders(createRequestMock, userAccept, userContentType);
+      });
+
+      test('should not have any problems when no parameters are passed in', () => {
+        // invoke the method with no parameters
+        routingService.getRoutingTieredCaching({});
+        checkForSuccessfulExecution(createRequestMock);
+      });
+    });
+  });
+
+  describe('updateRoutingTieredCaching', () => {
+    describe('positive tests', () => {
+      function __updateRoutingTieredCachingTest() {
+        // Construct the params object for operation updateRoutingTieredCaching
+        const value = 'on';
+        const updateRoutingTieredCachingParams = {
+          value,
+        };
+
+        const updateRoutingTieredCachingResult = routingService.updateRoutingTieredCaching(updateRoutingTieredCachingParams);
+
+        // all methods should return a Promise
+        expectToBePromise(updateRoutingTieredCachingResult);
+
+        // assert that create request was called
+        expect(createRequestMock).toHaveBeenCalledTimes(1);
+
+        const mockRequestOptions = getOptions(createRequestMock);
+
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_identifier}/routing/tiered_caching', 'PATCH');
+        const expectedAccept = 'application/json';
+        const expectedContentType = 'application/json';
+        checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
+        expect(mockRequestOptions.body.value).toEqual(value);
+        expect(mockRequestOptions.path.crn).toEqual(routingServiceOptions.crn);
+        expect(mockRequestOptions.path.zone_identifier).toEqual(routingServiceOptions.zoneIdentifier);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __updateRoutingTieredCachingTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        routingService.enableRetries();
+        __updateRoutingTieredCachingTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        routingService.disableRetries();
+        __updateRoutingTieredCachingTest();
+      });
+
+      test('should prioritize user-given headers', () => {
+        // parameters
+        const userAccept = 'fake/accept';
+        const userContentType = 'fake/contentType';
+        const updateRoutingTieredCachingParams = {
+          headers: {
+            Accept: userAccept,
+            'Content-Type': userContentType,
+          },
+        };
+
+        routingService.updateRoutingTieredCaching(updateRoutingTieredCachingParams);
+        checkMediaHeaders(createRequestMock, userAccept, userContentType);
+      });
+
+      test('should not have any problems when no parameters are passed in', () => {
+        // invoke the method with no parameters
+        routingService.updateRoutingTieredCaching({});
+        checkForSuccessfulExecution(createRequestMock);
+      });
+    });
+  });
+
+  describe('getRoutingLatency', () => {
+    describe('positive tests', () => {
+      function __getRoutingLatencyTest() {
+        // Construct the params object for operation getRoutingLatency
+        const bins = 50;
+        const getRoutingLatencyParams = {
+          bins,
+        };
+
+        const getRoutingLatencyResult = routingService.getRoutingLatency(getRoutingLatencyParams);
+
+        // all methods should return a Promise
+        expectToBePromise(getRoutingLatencyResult);
+
+        // assert that create request was called
+        expect(createRequestMock).toHaveBeenCalledTimes(1);
+
+        const mockRequestOptions = getOptions(createRequestMock);
+
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_identifier}/routing/latency', 'GET');
+        const expectedAccept = 'application/json';
+        const expectedContentType = undefined;
+        checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
+        expect(mockRequestOptions.qs.bins).toEqual(bins);
+        expect(mockRequestOptions.path.crn).toEqual(routingServiceOptions.crn);
+        expect(mockRequestOptions.path.zone_identifier).toEqual(routingServiceOptions.zoneIdentifier);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __getRoutingLatencyTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        routingService.enableRetries();
+        __getRoutingLatencyTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        routingService.disableRetries();
+        __getRoutingLatencyTest();
+      });
+
+      test('should prioritize user-given headers', () => {
+        // parameters
+        const userAccept = 'fake/accept';
+        const userContentType = 'fake/contentType';
+        const getRoutingLatencyParams = {
+          headers: {
+            Accept: userAccept,
+            'Content-Type': userContentType,
+          },
+        };
+
+        routingService.getRoutingLatency(getRoutingLatencyParams);
+        checkMediaHeaders(createRequestMock, userAccept, userContentType);
+      });
+
+      test('should not have any problems when no parameters are passed in', () => {
+        // invoke the method with no parameters
+        routingService.getRoutingLatency({});
+        checkForSuccessfulExecution(createRequestMock);
+      });
+    });
+  });
+
+  describe('getRoutingLatencyColos', () => {
+    describe('positive tests', () => {
+      function __getRoutingLatencyColosTest() {
+        // Construct the params object for operation getRoutingLatencyColos
+        const getRoutingLatencyColosParams = {};
+
+        const getRoutingLatencyColosResult = routingService.getRoutingLatencyColos(getRoutingLatencyColosParams);
+
+        // all methods should return a Promise
+        expectToBePromise(getRoutingLatencyColosResult);
+
+        // assert that create request was called
+        expect(createRequestMock).toHaveBeenCalledTimes(1);
+
+        const mockRequestOptions = getOptions(createRequestMock);
+
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_identifier}/routing/latency/colos', 'GET');
+        const expectedAccept = 'application/json';
+        const expectedContentType = undefined;
+        checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
+        expect(mockRequestOptions.path.crn).toEqual(routingServiceOptions.crn);
+        expect(mockRequestOptions.path.zone_identifier).toEqual(routingServiceOptions.zoneIdentifier);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __getRoutingLatencyColosTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        routingService.enableRetries();
+        __getRoutingLatencyColosTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        routingService.disableRetries();
+        __getRoutingLatencyColosTest();
+      });
+
+      test('should prioritize user-given headers', () => {
+        // parameters
+        const userAccept = 'fake/accept';
+        const userContentType = 'fake/contentType';
+        const getRoutingLatencyColosParams = {
+          headers: {
+            Accept: userAccept,
+            'Content-Type': userContentType,
+          },
+        };
+
+        routingService.getRoutingLatencyColos(getRoutingLatencyColosParams);
+        checkMediaHeaders(createRequestMock, userAccept, userContentType);
+      });
+
+      test('should not have any problems when no parameters are passed in', () => {
+        // invoke the method with no parameters
+        routingService.getRoutingLatencyColos({});
         checkForSuccessfulExecution(createRequestMock);
       });
     });

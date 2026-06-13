@@ -491,4 +491,441 @@ describe('MLTS V1', () => {
       }
     });
   });
+
+test('should successfully list access certificates', async done => {
+  try {
+    const params = {
+      zoneId: zoneIdentifier,
+    };
+    const response = await mtlsService.listAccessCertificates(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully create access certificate', async done => {
+  try {
+    const params = {
+      zoneId: zoneIdentifier,
+      name: 'test-certificate',
+      certificate: 'test-cert-content',
+      associatedHostnames: ['example.com'],
+    };
+    const response = await mtlsService.createAccessCertificate(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+      certIdentifier = result.result.id;
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully get access certificate', async done => {
+  try {
+    const params = {
+      zoneId: zoneIdentifier,
+      certId: certIdentifier,
+    };
+    const response = await mtlsService.getAccessCertificate(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully update access certificate', async done => {
+  try {
+    const params = {
+      zoneId: zoneIdentifier,
+      certId: certIdentifier,
+      name: 'updated-certificate',
+      associatedHostnames: ['updated.example.com'],
+    };
+    const response = await mtlsService.updateAccessCertificate(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully delete access certificate', async done => {
+  try {
+    const params = {
+      zoneId: zoneIdentifier,
+      certId: certIdentifier,
+    };
+    const response = await mtlsService.deleteAccessCertificate(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully list access applications', async done => {
+  try {
+    const params = {
+      zoneId: zoneIdentifier,
+    };
+    const response = await mtlsService.listAccessApplications(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully create access application', async done => {
+  try {
+    const params = {
+      zoneId: zoneIdentifier,
+      name: 'test-application',
+      domain: 'app.example.com',
+      sessionDuration: '24h',
+    };
+    const response = await mtlsService.createAccessApplication(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+      appIdentifier = result.result.id;
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully get access application', async done => {
+  try {
+    const params = {
+      zoneId: zoneIdentifier,
+      appId: appIdentifier,
+    };
+    const response = await mtlsService.getAccessApplication(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully update access application', async done => {
+  try {
+    const params = {
+      zoneId: zoneIdentifier,
+      appId: appIdentifier,
+      name: 'updated-application',
+      domain: 'updated-app.example.com',
+      sessionDuration: '12h',
+    };
+    const response = await mtlsService.updateAccessApplication(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully delete access application', async done => {
+  try {
+    const params = {
+      zoneId: zoneIdentifier,
+      appId: appIdentifier,
+    };
+    const response = await mtlsService.deleteAccessApplication(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully list access policies', async done => {
+  try {
+    const params = {
+      zoneId: zoneIdentifier,
+      appId: appIdentifier,
+    };
+    const response = await mtlsService.listAccessPolicies(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully create access policy', async done => {
+  try {
+    const params = {
+      zoneId: zoneIdentifier,
+      appId: appIdentifier,
+      name: 'test-policy',
+      decision: 'non_identity',
+      include: [{ certificate: {} }],
+    };
+    const response = await mtlsService.createAccessPolicy(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+      policyIdentifier = result.result.id;
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully get access policy', async done => {
+  try {
+    const params = {
+      zoneId: zoneIdentifier,
+      appId: appIdentifier,
+      policyId: policyIdentifier,
+    };
+    const response = await mtlsService.getAccessPolicy(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully update access policy', async done => {
+  try {
+    const params = {
+      zoneId: zoneIdentifier,
+      appId: appIdentifier,
+      policyId: policyIdentifier,
+      name: 'updated-policy',
+      decision: 'non_identity',
+      include: [{ certificate: {} }],
+    };
+    const response = await mtlsService.updateAccessPolicy(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully delete access policy', async done => {
+  try {
+    const params = {
+      zoneId: zoneIdentifier,
+      appId: appIdentifier,
+      policyId: policyIdentifier,
+    };
+    const response = await mtlsService.deleteAccessPolicy(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully get access cert settings', async done => {
+  try {
+    const params = {
+      zoneId: zoneIdentifier,
+    };
+    const response = await mtlsService.getAccessCertSettings(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully update access cert settings', async done => {
+  try {
+    const params = {
+      zoneId: zoneIdentifier,
+      settings: [
+        {
+          hostname: 'example.com',
+          client_certificate_forwarding: true,
+        },
+      ],
+    };
+    const response = await mtlsService.updateAccessCertSettings(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
+
+test('should successfully create access organization', async done => {
+  try {
+    const params = {
+      name: 'test-organization',
+      authDomain: 'auth.example.com',
+    };
+    const response = await mtlsService.createAccessOrganization(params);
+    expect(response).toBeDefined();
+    expect(response.status).toEqual(200);
+
+    const { result } = response || {};
+
+    expect(result).toBeDefined();
+
+    if (result && result.result) {
+      expect(result.result).toBeDefined();
+    }
+    done();
+  } catch (err) {
+    done(err);
+  }
+});
 });

@@ -1,5 +1,5 @@
 /**
- * (C) Copyright IBM Corp. 2023.
+ * (C) Copyright IBM Corp. 2026.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,10 +15,10 @@
  */
 
 // need to import the whole package to mock getAuthenticatorFromEnvironment
-const core = require('ibm-cloud-sdk-core');
-const { NoAuthAuthenticator, unitTestUtils } = core;
+const sdkCorePackage = require('ibm-cloud-sdk-core');
 
-const MtlsV1 = require('../../../dist/cis/mtlsv1/v1');
+const { NoAuthAuthenticator } = sdkCorePackage;
+const MtlsV1 = require('../../dist/mtls/v1');
 
 const {
   getOptions,
@@ -45,7 +45,7 @@ function mock_createRequest() {
 }
 
 // dont actually construct an authenticator
-const getAuthenticatorMock = jest.spyOn(core, 'getAuthenticatorFromEnvironment');
+const getAuthenticatorMock = jest.spyOn(sdkCorePackage, 'getAuthenticatorFromEnvironment');
 getAuthenticatorMock.mockImplementation(() => new NoAuthAuthenticator());
 
 // used for the service construction tests
@@ -143,9 +143,7 @@ describe('MtlsV1', () => {
           zoneId,
         };
 
-        const listAccessCertificatesResult = mtlsService.listAccessCertificates(
-          listAccessCertificatesParams
-        );
+        const listAccessCertificatesResult = mtlsService.listAccessCertificates(listAccessCertificatesParams);
 
         // all methods should return a Promise
         expectToBePromise(listAccessCertificatesResult);
@@ -155,11 +153,7 @@ describe('MtlsV1', () => {
 
         const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          mockRequestOptions,
-          '/v1/{crn}/zones/{zone_id}/access/certificates',
-          'GET'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_id}/access/certificates', 'GET');
         const expectedAccept = 'application/json';
         const expectedContentType = undefined;
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
@@ -231,8 +225,7 @@ describe('MtlsV1', () => {
         // Construct the params object for operation createAccessCertificate
         const zoneId = 'testString';
         const name = 'test-cert';
-        const certificate =
-          '-----BEGIN CERTIFICATE-----\nMIIGAjCCA+qgAwIBAgIJAI7kymlF7CWT...N4RI7KKB7nikiuUf8vhULKy5IX10\nDrUtmu/B\n-----END CERTIFICATE-----';
+        const certificate = '-----BEGIN CERTIFICATE-----\nMIIGAjCCA+qgAwIBAgIJAI7kymlF7CWT...N4RI7KKB7nikiuUf8vhULKy5IX10\nDrUtmu/B\n-----END CERTIFICATE-----';
         const associatedHostnames = ['test.example.com'];
         const createAccessCertificateParams = {
           zoneId,
@@ -241,9 +234,7 @@ describe('MtlsV1', () => {
           associatedHostnames,
         };
 
-        const createAccessCertificateResult = mtlsService.createAccessCertificate(
-          createAccessCertificateParams
-        );
+        const createAccessCertificateResult = mtlsService.createAccessCertificate(createAccessCertificateParams);
 
         // all methods should return a Promise
         expectToBePromise(createAccessCertificateResult);
@@ -253,11 +244,7 @@ describe('MtlsV1', () => {
 
         const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          mockRequestOptions,
-          '/v1/{crn}/zones/{zone_id}/access/certificates',
-          'POST'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_id}/access/certificates', 'POST');
         const expectedAccept = 'application/json';
         const expectedContentType = 'application/json';
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
@@ -337,9 +324,7 @@ describe('MtlsV1', () => {
           certId,
         };
 
-        const getAccessCertificateResult = mtlsService.getAccessCertificate(
-          getAccessCertificateParams
-        );
+        const getAccessCertificateResult = mtlsService.getAccessCertificate(getAccessCertificateParams);
 
         // all methods should return a Promise
         expectToBePromise(getAccessCertificateResult);
@@ -349,11 +334,7 @@ describe('MtlsV1', () => {
 
         const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          mockRequestOptions,
-          '/v1/{crn}/zones/{zone_id}/access/certificates/{cert_id}',
-          'GET'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_id}/access/certificates/{cert_id}', 'GET');
         const expectedAccept = 'application/json';
         const expectedContentType = undefined;
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
@@ -437,9 +418,7 @@ describe('MtlsV1', () => {
           associatedHostnames,
         };
 
-        const updateAccessCertificateResult = mtlsService.updateAccessCertificate(
-          updateAccessCertificateParams
-        );
+        const updateAccessCertificateResult = mtlsService.updateAccessCertificate(updateAccessCertificateParams);
 
         // all methods should return a Promise
         expectToBePromise(updateAccessCertificateResult);
@@ -449,11 +428,7 @@ describe('MtlsV1', () => {
 
         const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          mockRequestOptions,
-          '/v1/{crn}/zones/{zone_id}/access/certificates/{cert_id}',
-          'PUT'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_id}/access/certificates/{cert_id}', 'PUT');
         const expectedAccept = 'application/json';
         const expectedContentType = 'application/json';
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
@@ -535,9 +510,7 @@ describe('MtlsV1', () => {
           certId,
         };
 
-        const deleteAccessCertificateResult = mtlsService.deleteAccessCertificate(
-          deleteAccessCertificateParams
-        );
+        const deleteAccessCertificateResult = mtlsService.deleteAccessCertificate(deleteAccessCertificateParams);
 
         // all methods should return a Promise
         expectToBePromise(deleteAccessCertificateResult);
@@ -547,11 +520,7 @@ describe('MtlsV1', () => {
 
         const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          mockRequestOptions,
-          '/v1/{crn}/zones/{zone_id}/access/certificates/{cert_id}',
-          'DELETE'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_id}/access/certificates/{cert_id}', 'DELETE');
         const expectedAccept = 'application/json';
         const expectedContentType = undefined;
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
@@ -629,9 +598,7 @@ describe('MtlsV1', () => {
           zoneId,
         };
 
-        const listAccessApplicationsResult = mtlsService.listAccessApplications(
-          listAccessApplicationsParams
-        );
+        const listAccessApplicationsResult = mtlsService.listAccessApplications(listAccessApplicationsParams);
 
         // all methods should return a Promise
         expectToBePromise(listAccessApplicationsResult);
@@ -722,9 +689,7 @@ describe('MtlsV1', () => {
           sessionDuration,
         };
 
-        const createAccessApplicationResult = mtlsService.createAccessApplication(
-          createAccessApplicationParams
-        );
+        const createAccessApplicationResult = mtlsService.createAccessApplication(createAccessApplicationParams);
 
         // all methods should return a Promise
         expectToBePromise(createAccessApplicationResult);
@@ -814,9 +779,7 @@ describe('MtlsV1', () => {
           appId,
         };
 
-        const getAccessApplicationResult = mtlsService.getAccessApplication(
-          getAccessApplicationParams
-        );
+        const getAccessApplicationResult = mtlsService.getAccessApplication(getAccessApplicationParams);
 
         // all methods should return a Promise
         expectToBePromise(getAccessApplicationResult);
@@ -826,11 +789,7 @@ describe('MtlsV1', () => {
 
         const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          mockRequestOptions,
-          '/v1/{crn}/zones/{zone_id}/access/apps/{app_id}',
-          'GET'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_id}/access/apps/{app_id}', 'GET');
         const expectedAccept = 'application/json';
         const expectedContentType = undefined;
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
@@ -916,9 +875,7 @@ describe('MtlsV1', () => {
           sessionDuration,
         };
 
-        const updateAccessApplicationResult = mtlsService.updateAccessApplication(
-          updateAccessApplicationParams
-        );
+        const updateAccessApplicationResult = mtlsService.updateAccessApplication(updateAccessApplicationParams);
 
         // all methods should return a Promise
         expectToBePromise(updateAccessApplicationResult);
@@ -928,11 +885,7 @@ describe('MtlsV1', () => {
 
         const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          mockRequestOptions,
-          '/v1/{crn}/zones/{zone_id}/access/apps/{app_id}',
-          'PUT'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_id}/access/apps/{app_id}', 'PUT');
         const expectedAccept = 'application/json';
         const expectedContentType = 'application/json';
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
@@ -1015,9 +968,7 @@ describe('MtlsV1', () => {
           appId,
         };
 
-        const deleteAccessApplicationResult = mtlsService.deleteAccessApplication(
-          deleteAccessApplicationParams
-        );
+        const deleteAccessApplicationResult = mtlsService.deleteAccessApplication(deleteAccessApplicationParams);
 
         // all methods should return a Promise
         expectToBePromise(deleteAccessApplicationResult);
@@ -1027,11 +978,7 @@ describe('MtlsV1', () => {
 
         const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          mockRequestOptions,
-          '/v1/{crn}/zones/{zone_id}/access/apps/{app_id}',
-          'DELETE'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_id}/access/apps/{app_id}', 'DELETE');
         const expectedAccept = 'application/json';
         const expectedContentType = undefined;
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
@@ -1121,11 +1068,7 @@ describe('MtlsV1', () => {
 
         const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          mockRequestOptions,
-          '/v1/{crn}/zones/{zone_id}/access/apps/{app_id}/policies',
-          'GET'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_id}/access/apps/{app_id}/policies', 'GET');
         const expectedAccept = 'application/json';
         const expectedContentType = undefined;
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
@@ -1200,7 +1143,7 @@ describe('MtlsV1', () => {
 
       // PolicyRulePolicyCertRule
       const policyRuleModel = {
-        certificate: { foo: 'bar' },
+        certificate: {  },
       };
 
       function __createAccessPolicyTest() {
@@ -1228,11 +1171,7 @@ describe('MtlsV1', () => {
 
         const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          mockRequestOptions,
-          '/v1/{crn}/zones/{zone_id}/access/apps/{app_id}/policies',
-          'POST'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_id}/access/apps/{app_id}/policies', 'POST');
         const expectedAccept = 'application/json';
         const expectedContentType = 'application/json';
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
@@ -1327,11 +1266,7 @@ describe('MtlsV1', () => {
 
         const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          mockRequestOptions,
-          '/v1/{crn}/zones/{zone_id}/access/apps/{app_id}/policies/{policy_id}',
-          'GET'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_id}/access/apps/{app_id}/policies/{policy_id}', 'GET');
         const expectedAccept = 'application/json';
         const expectedContentType = undefined;
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
@@ -1409,7 +1344,7 @@ describe('MtlsV1', () => {
 
       // PolicyRulePolicyCertRule
       const policyRuleModel = {
-        certificate: { foo: 'bar' },
+        certificate: {  },
       };
 
       function __updateAccessPolicyTest() {
@@ -1439,11 +1374,7 @@ describe('MtlsV1', () => {
 
         const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          mockRequestOptions,
-          '/v1/{crn}/zones/{zone_id}/access/apps/{app_id}/policies/{policy_id}',
-          'PUT'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_id}/access/apps/{app_id}/policies/{policy_id}', 'PUT');
         const expectedAccept = 'application/json';
         const expectedContentType = 'application/json';
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
@@ -1541,11 +1472,7 @@ describe('MtlsV1', () => {
 
         const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          mockRequestOptions,
-          '/v1/{crn}/zones/{zone_id}/access/apps/{app_id}/policies/{policy_id}',
-          'DELETE'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_id}/access/apps/{app_id}/policies/{policy_id}', 'DELETE');
         const expectedAccept = 'application/json';
         const expectedContentType = undefined;
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
@@ -1626,9 +1553,7 @@ describe('MtlsV1', () => {
           zoneId,
         };
 
-        const getAccessCertSettingsResult = mtlsService.getAccessCertSettings(
-          getAccessCertSettingsParams
-        );
+        const getAccessCertSettingsResult = mtlsService.getAccessCertSettings(getAccessCertSettingsParams);
 
         // all methods should return a Promise
         expectToBePromise(getAccessCertSettingsResult);
@@ -1638,11 +1563,7 @@ describe('MtlsV1', () => {
 
         const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          mockRequestOptions,
-          '/v1/{crn}/zones/{zone_id}/access/certificates/settings',
-          'GET'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_id}/access/certificates/settings', 'GET');
         const expectedAccept = 'application/json';
         const expectedContentType = undefined;
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
@@ -1727,9 +1648,7 @@ describe('MtlsV1', () => {
           settings,
         };
 
-        const updateAccessCertSettingsResult = mtlsService.updateAccessCertSettings(
-          updateAccessCertSettingsParams
-        );
+        const updateAccessCertSettingsResult = mtlsService.updateAccessCertSettings(updateAccessCertSettingsParams);
 
         // all methods should return a Promise
         expectToBePromise(updateAccessCertSettingsResult);
@@ -1739,11 +1658,7 @@ describe('MtlsV1', () => {
 
         const mockRequestOptions = getOptions(createRequestMock);
 
-        checkUrlAndMethod(
-          mockRequestOptions,
-          '/v1/{crn}/zones/{zone_id}/access/certificates/settings',
-          'PUT'
-        );
+        checkUrlAndMethod(mockRequestOptions, '/v1/{crn}/zones/{zone_id}/access/certificates/settings', 'PUT');
         const expectedAccept = 'application/json';
         const expectedContentType = 'application/json';
         checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
@@ -1821,9 +1736,7 @@ describe('MtlsV1', () => {
           authDomain,
         };
 
-        const createAccessOrganizationResult = mtlsService.createAccessOrganization(
-          createAccessOrganizationParams
-        );
+        const createAccessOrganizationResult = mtlsService.createAccessOrganization(createAccessOrganizationParams);
 
         // all methods should return a Promise
         expectToBePromise(createAccessOrganizationResult);
